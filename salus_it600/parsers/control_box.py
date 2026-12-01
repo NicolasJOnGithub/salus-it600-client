@@ -15,7 +15,7 @@ from typing import Any
 
 from ..device_models import MODEL_ALTH_PREFIX, model_identifier
 from ..models import SensorDevice
-from .common import _child_sensor_device
+from .common import _child_sensor_device, _common_device_args, _device_name
 
 _CONTROL_BOX_BLOCKS = ("sCtrBox", "sIntCtr")
 
@@ -46,21 +46,38 @@ _SENSOR_SPECS: tuple[tuple[str, str, str, str, str | None, str | None], ...] = (
 def parse_control_box_sensor_devices(
     device_status: dict[str, Any],
 ) -> list[SensorDevice]:
-    """Parse read-only sensors for one ALTHRCU800 control box."""
+    """Parse sensors for one ALTHRCU800 control box.
+
+    The master mode is the primary sensor: it is keyed by the bare UniID and
+    carries the control box's own name, which makes Home Assistant create the
+    parent device. Every other value is a child sensor named
+    ``<control box name> <label>``.
+    """
     base_unique_id = device_status.get("data", {}).get("UniID")
     if base_unique_id is None:
         return []
 
+    parent_name = _device_name(device_status, base_unique_id)
     sensors: list[SensorDevice] = []
     for suffix, name, block, field, unit, category in _SENSOR_SPECS:
         section = device_status.get(block)
         if not isinstance(section, dict) or field not in section:
             continue
+        if suffix == "master_mode":
+            sensors.append(
+                SensorDevice(
+                    **_common_device_args(device_status, base_unique_id),
+                    state=section[field],
+                    unit_of_measurement=None,
+                    device_class=None,
+                )
+            )
+            continue
         sensors.append(
             _child_sensor_device(
                 device_status,
                 f"{base_unique_id}_{suffix}",
-                name,
+                f"{parent_name} {name}",
                 state=section[field],
                 unit_of_measurement=unit,
                 device_class=None,
