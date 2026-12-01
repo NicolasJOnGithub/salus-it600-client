@@ -11,6 +11,7 @@ from .climate import (
     parse_climate_device,
     parse_climate_sensor_devices,
 )
+from .control_box import is_control_box_summary, parse_control_box_sensor_devices
 from .common import PARSING_EXCEPTIONS, device_short_id
 from .cover import parse_cover_device
 from .mini_trv import MiniTrvReport, decode_mini_trv_report
@@ -27,6 +28,8 @@ from .wiring_centre import (
 )
 
 __all__ = [
+    "is_control_box_summary",
+    "parse_control_box_sensor_devices",
     "PARSING_EXCEPTIONS",
     "MiniTrvReport",
     "decode_mini_trv_report",

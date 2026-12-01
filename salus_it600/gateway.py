@@ -68,6 +68,8 @@ from .models import (
 from .parsers import (
     PARSING_EXCEPTIONS,
     device_short_id,
+    is_control_box_summary,
+    parse_control_box_sensor_devices,
     parse_binary_diagnostic_devices,
     parse_binary_relay_sensor_devices,
     parse_binary_sensor_device,
@@ -164,6 +166,9 @@ DeviceT = TypeVar(
     CoverDevice,
     SensorDevice,
 )
+
+
+_CONTROL_BOX_WRITE_SECTIONS = frozenset({"sCtrBox", "sIntCtr", "sComm"})
 
 
 def _validate_non_empty_string(value: str, field_name: str) -> str:
@@ -506,6 +511,9 @@ class IT600Gateway:
         self._switch_sensor_devices: dict[str, SensorDevice] = {}
         self._meter_sensor_devices: dict[str, SensorDevice] = {}
         self._wiring_centre_sensor_devices: dict[str, SensorDevice] = {}
+        self._control_box_sensor_devices: dict[str, SensorDevice] = {}
+        # UniID -> device "data" envelope for every ALTHRCU800 control box.
+        self._control_boxes: dict[str, dict[str, Any]] = {}
         self._binary_sensor_sensor_devices: dict[str, SensorDevice] = {}
         # One lock per mini TRV, shared by every command sequence sent to it.
         # Ensures a command is executed to completion prior to commencing
@@ -711,6 +719,7 @@ class IT600Gateway:
             filter(lambda x: ("sIT600TH" in x) or ("sTherS" in x), device_items)
         )
         wiring_centres = list(filter(lambda x: "sIT600WC" in x, device_items))
+        control_boxes = list(filter(is_control_box_summary, device_items))
         binary_sensors = list(filter(is_binary_sensor_summary, device_items))
         sensors = list(filter(lambda x: "sTempS" in x, device_items))
         switches = list(filter(lambda x: "sOnOffS" in x, device_items))
@@ -725,6 +734,7 @@ class IT600Gateway:
             gateway_devices,
             climate_devices,
             wiring_centres,
+            control_boxes,
             binary_sensors,
             sensors,
             switches,
@@ -737,6 +747,7 @@ class IT600Gateway:
             await self._refresh_gateway_device(gateway_devices)
             await self._refresh_climate_devices(climate_devices)
             await self._refresh_wiring_centre_devices(wiring_centres)
+            await self._refresh_control_box_devices(control_boxes)
             await self._refresh_binary_sensor_devices(binary_sensors)
             await self._refresh_sensor_devices(sensors)
             await self._refresh_switch_devices(switches)
@@ -1091,6 +1102,30 @@ class IT600Gateway:
         self._climate_binary_sensor_devices = binary_devices
         _LOGGER.debug("Refreshed %s climate devices", len(local_devices))
 
+    async def _refresh_control_box_devices(self, devices: list[Any]) -> None:
+        sensor_devices: dict[str, SensorDevice] = {}
+        control_boxes: dict[str, dict[str, Any]] = {}
+
+        for device_status in await self._device_detail_statuses(
+            devices,
+            "control box",
+        ):
+            unique_id = device_status.get("data", {}).get("UniID")
+            try:
+                sensors = parse_control_box_sensor_devices(device_status)
+            except PARSING_EXCEPTIONS as err:
+                self._log_parse_failure("control box", unique_id, err)
+                continue
+
+            if unique_id is not None:
+                control_boxes[unique_id] = device_status["data"]
+            for sensor in sensors:
+                sensor_devices[sensor.unique_id] = sensor
+
+        self._control_boxes = control_boxes
+        self._control_box_sensor_devices = sensor_devices
+        _LOGGER.debug("Refreshed %s control box devices", len(control_boxes))
+
     async def _refresh_wiring_centre_devices(
         self,
         devices: list[Any],
@@ -1232,6 +1267,7 @@ class IT600Gateway:
             **self._switch_sensor_devices,
             **self._meter_sensor_devices,
             **self._wiring_centre_sensor_devices,
+            **self._control_box_sensor_devices,
             **self._binary_sensor_sensor_devices,
         }
 
@@ -1245,6 +1281,7 @@ class IT600Gateway:
             or self._switch_sensor_devices.get(device_id)
             or self._meter_sensor_devices.get(device_id)
             or self._wiring_centre_sensor_devices.get(device_id)
+            or self._control_box_sensor_devices.get(device_id)
             or self._binary_sensor_sensor_devices.get(device_id)
         )
 
@@ -1401,6 +1438,44 @@ class IT600Gateway:
             {
                 "requestAttr": "write",
                 "id": [{"data": device.data, **request_data}],
+            },
+        )
+
+    async def write_control_box_property(
+        self,
+        device_id: str,
+        section: str,
+        prop: str,
+        value: int | str,
+    ) -> None:
+        """Write one property of an ALTHRCU800 control box (experimental).
+
+        Intended for discovering which field switches the heat pump on and off.
+        Only the ``sCtrBox``, ``sIntCtr`` and ``sComm`` blocks are accepted.
+        """
+
+        device_id = self._validate_device_id(device_id)
+        if section not in _CONTROL_BOX_WRITE_SECTIONS:
+            raise IT600ValidationError(
+                f"section must be one of {sorted(_CONTROL_BOX_WRITE_SECTIONS)}"
+            )
+        prop = _validate_non_empty_string(prop, "prop")
+        if isinstance(value, bool) or not isinstance(value, int | str):
+            raise IT600ValidationError("value must be an int or a string")
+        data = self._control_boxes.get(device_id)
+        if data is None:
+            raise IT600DeviceNotFoundError(
+                DEVICE_NOT_FOUND_ERROR.format(
+                    device_type="control box",
+                    device_id=device_id,
+                )
+            )
+
+        await self._make_encrypted_request(
+            "write",
+            {
+                "requestAttr": "write",
+                "id": [{"data": data, section: {prop: value}}],
             },
         )
 
