@@ -205,6 +205,9 @@ def is_sq610_model(model: str | None) -> bool:
 
 
 FC600_MODEL_TOKEN = "FC600"
+# Altech air-to-air zone thermostat. It reports the same sTherS + sComm + sFanS
+# blocks as the FC600 (and is parsed as one), so it must also be written as one.
+ALTH_THERMOSTAT_MODEL_TOKEN = "ALTHRSQ800"
 
 
 def is_fan_coil_model(model: str | None) -> bool:
@@ -214,7 +217,8 @@ def is_fan_coil_model(model: str | None) -> bool:
     thermostats: they use `sTherS` (with separate cooling setpoint) +
     `sComm` (hold type) + `sFanS` (fan mode) instead of single `sIT600TH`.
 
-    Variants include FC600, FC600NH, etc.
+    Variants include FC600, FC600NH, etc. Altech ALTHRSQ800 air-to-air zone
+    thermostats use the same structure and are included.
 
     Args:
         model: Model identifier string or None
@@ -222,7 +226,9 @@ def is_fan_coil_model(model: str | None) -> bool:
     Returns:
         True if FC600 variant, False otherwise
     """
-    return isinstance(model, str) and model.upper().startswith(FC600_MODEL_TOKEN)
+    return isinstance(model, str) and model.upper().startswith(
+        (FC600_MODEL_TOKEN, ALTH_THERMOSTAT_MODEL_TOKEN)
+    )
 
 
 def is_trv_model(model: str | None) -> bool:
