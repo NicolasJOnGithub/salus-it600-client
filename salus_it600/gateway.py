@@ -69,7 +69,9 @@ from .parsers import (
     PARSING_EXCEPTIONS,
     device_short_id,
     is_control_box_summary,
+    is_control_box_zone_summary,
     parse_control_box_sensor_devices,
+    parse_control_box_zone_sensor_devices,
     parse_binary_diagnostic_devices,
     parse_binary_relay_sensor_devices,
     parse_binary_sensor_device,
@@ -720,6 +722,16 @@ class IT600Gateway:
         )
         wiring_centres = list(filter(lambda x: "sIT600WC" in x, device_items))
         control_boxes = list(filter(is_control_box_summary, device_items))
+        control_box_ids = {
+            box["data"]["UniID"]
+            for box in control_boxes
+            if isinstance(box.get("data"), dict) and "UniID" in box["data"]
+        }
+        control_box_zones = [
+            item
+            for item in device_items
+            if isinstance(item, dict) and is_control_box_zone_summary(item, control_box_ids)
+        ]
         binary_sensors = list(filter(is_binary_sensor_summary, device_items))
         sensors = list(filter(lambda x: "sTempS" in x, device_items))
         switches = list(filter(lambda x: "sOnOffS" in x, device_items))
@@ -735,6 +747,7 @@ class IT600Gateway:
             climate_devices,
             wiring_centres,
             control_boxes,
+            control_box_zones,
             binary_sensors,
             sensors,
             switches,
@@ -747,7 +760,7 @@ class IT600Gateway:
             await self._refresh_gateway_device(gateway_devices)
             await self._refresh_climate_devices(climate_devices)
             await self._refresh_wiring_centre_devices(wiring_centres)
-            await self._refresh_control_box_devices(control_boxes)
+            await self._refresh_control_box_devices(control_boxes, control_box_zones)
             await self._refresh_binary_sensor_devices(binary_sensors)
             await self._refresh_sensor_devices(sensors)
             await self._refresh_switch_devices(switches)
@@ -1102,7 +1115,16 @@ class IT600Gateway:
         self._climate_binary_sensor_devices = binary_devices
         _LOGGER.debug("Refreshed %s climate devices", len(local_devices))
 
-    async def _refresh_control_box_devices(self, devices: list[Any]) -> None:
+    async def _refresh_control_box_devices(
+        self,
+        devices: list[Any],
+        zones: list[Any] | None = None,
+    ) -> None:
+        thermostat_names = {
+            device.unique_id.lower(): device.name
+            for device in self._climate_devices.values()
+            if isinstance(device.unique_id, str) and isinstance(device.name, str)
+        }
         sensor_devices: dict[str, SensorDevice] = {}
         control_boxes: dict[str, dict[str, Any]] = {}
 
@@ -1112,7 +1134,10 @@ class IT600Gateway:
         ):
             unique_id = device_status.get("data", {}).get("UniID")
             try:
-                sensors = parse_control_box_sensor_devices(device_status)
+                sensors = parse_control_box_sensor_devices(
+                    device_status,
+                    thermostat_names,
+                )
             except PARSING_EXCEPTIONS as err:
                 self._log_parse_failure("control box", unique_id, err)
                 continue
@@ -1120,6 +1145,27 @@ class IT600Gateway:
             if unique_id is not None:
                 control_boxes[unique_id] = device_status["data"]
             for sensor in sensors:
+                sensor_devices[sensor.unique_id] = sensor
+
+        for zone_status in await self._device_detail_statuses(
+            zones or [],
+            "control box zone",
+        ):
+            box_name = None
+            box_id = zone_status.get("data", {}).get("UniID")
+            box_sensor = sensor_devices.get(box_id)
+            if box_sensor is not None:
+                box_name = box_sensor.name
+            try:
+                zone_sensors = parse_control_box_zone_sensor_devices(
+                    zone_status,
+                    thermostat_names,
+                    box_name,
+                )
+            except PARSING_EXCEPTIONS as err:
+                self._log_parse_failure("control box zone", box_id, err)
+                continue
+            for sensor in zone_sensors:
                 sensor_devices[sensor.unique_id] = sensor
 
         self._control_boxes = control_boxes
