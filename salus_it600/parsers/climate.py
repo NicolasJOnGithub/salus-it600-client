@@ -452,7 +452,6 @@ def _parse_sq610_climate_device(
         diagnostic_fields=climate_diagnostic_fields(diagnostic_payload),
         advanced_settings=parse_advanced_settings(th),
         supports_comfort_warm_floor=supports_comfort_warm_floor_profile(device_status),
-        schedule_enabled=_parse_schedule_enabled(device_status),
     )
 
 
@@ -516,7 +515,6 @@ def _parse_it600th_climate_device(
             _climate_diagnostic_payload(device_status, th),
         ),
         advanced_settings=parse_advanced_settings(th),
-        schedule_enabled=_parse_schedule_enabled(device_status),
     )
 
 
@@ -887,11 +885,3 @@ def parse_climate_device(device_status: dict[str, Any]) -> ClimateDevice | None:
         return _parse_trv_climate_device(device_status, unique_id, ther, scomm)
 
     return None
-
-def _parse_schedule_enabled(device_status: dict[str, Any]) -> bool | None:
-    """Return sTimeH.ModeScheduleEnable as a boolean when present."""
-    time_h = device_status.get("sTimeH")
-    if not isinstance(time_h, dict):
-        return None
-    raw_value = _int_value(time_h.get("ModeScheduleEnable"))
-    return bool(raw_value) if raw_value is not None else None
