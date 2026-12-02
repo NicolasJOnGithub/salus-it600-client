@@ -1722,6 +1722,20 @@ class IT600Gateway:
 
         await self._write_device(device, {"sTherUIS": {"SetLockKey": int(locked)}})
 
+    async def set_climate_schedule_enabled(self, device_id: str, enabled: bool) -> None:
+        """Enable or disable the mode schedule of an Altech master thermostat."""
+
+        if not isinstance(enabled, bool):
+            raise TypeError("enabled must be a bool")
+
+        device = self._require_device(device_id, self._climate_devices, "climate")
+        if device.schedule_enabled is None:
+            raise IT600ValidationError(
+                f"Climate device {device_id} does not support the mode schedule"
+            )
+
+        await self._write_device(device, {"sTimeH": {"SetModeScheduleEnable": int(enabled)}})
+
     async def set_mini_trv_mode(self, device_id: str, mode: MiniTrvMode) -> None:
         """Set an it600MINITRV to Auto, Manual On (open) or Manual Off (closed).
 

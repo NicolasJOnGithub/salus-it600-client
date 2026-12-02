@@ -363,6 +363,8 @@ class ClimateDevice:
     diagnostic_fields: dict[str, Any] | None = None
     advanced_settings: ThermostatAdvancedSettings | None = None
     supports_comfort_warm_floor: bool = False
+    # Altech master thermostat only: sTimeH.ModeScheduleEnable. None when not supported.
+    schedule_enabled: bool | None = None
 
     def __post_init__(self) -> None:
         """Normalize mutable constructor inputs for a frozen snapshot."""

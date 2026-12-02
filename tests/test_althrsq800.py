@@ -6,6 +6,7 @@ import copy
 import unittest
 from unittest.mock import AsyncMock
 
+from salus_it600.exceptions import IT600ValidationError
 from salus_it600.gateway import IT600Gateway
 from salus_it600.parsers import parse_climate_device
 
@@ -96,6 +97,40 @@ class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
         gateway, request = await self._gateway(device)
         await gateway.set_climate_device_preset(device.unique_id, "Off")
         self.assertEqual(self._writes(request), [{"sTherS": {"SetSystemMode": 0}}])
+
+    async def test_writes_the_mode_schedule(self) -> None:
+        for enabled, value in ((True, 1), (False, 0)):
+            device = _schedule_device(1 - value)
+            gateway, request = await self._gateway(device)
+            await gateway.set_climate_schedule_enabled(device.unique_id, enabled)
+            self.assertEqual(self._writes(request), [{"sTimeH": {"SetModeScheduleEnable": value}}])
+
+    async def test_rejects_a_zone_without_mode_schedule(self) -> None:
+        device = _schedule_device(1, master=0)
+        gateway, request = await self._gateway(device)
+        with self.assertRaises(IT600ValidationError):
+            await gateway.set_climate_schedule_enabled(device.unique_id, True)
+        request.assert_not_called()
+
+
+def _schedule_device(enabled: int | None, *, master: int = 1):
+    payload = copy.deepcopy(CUISINE)
+    payload["sComm"]["HVACMaster"] = master
+    if enabled is not None:
+        payload["sTimeH"] = {"ModeScheduleEnable": enabled, "ModeScheduleStatus": 1}
+    return parse_climate_device(payload)
+
+
+class AlthModeScheduleParsingTest(unittest.TestCase):
+    def test_master_reports_the_mode_schedule(self) -> None:
+        self.assertIs(_schedule_device(1).schedule_enabled, True)
+        self.assertIs(_schedule_device(0).schedule_enabled, False)
+
+    def test_other_zones_do_not_expose_it(self) -> None:
+        self.assertIsNone(_schedule_device(1, master=0).schedule_enabled)
+
+    def test_missing_block_is_unsupported(self) -> None:
+        self.assertIsNone(_schedule_device(None).schedule_enabled)
 
 
 if __name__ == "__main__":
