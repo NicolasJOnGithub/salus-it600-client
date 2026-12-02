@@ -1,0 +1,102 @@
+"""Altech ALTHRSQ800WRF zone thermostat: off state and mode writes."""
+
+from __future__ import annotations
+
+import copy
+import unittest
+from unittest.mock import AsyncMock
+
+from salus_it600.gateway import IT600Gateway
+from salus_it600.parsers import parse_climate_device
+
+CUISINE = {
+    "data": {"DeviceType": 100, "Endpoint": 1, "UniID": "001e5e0902ca5389"},
+    "DeviceL": {"DeviceType": 100, "DeviceSubType": 769, "ModelIdentifier_i": "ALTHRSQ800WRF"},
+    "sFanS": {"FanMode": 5, "FanMode_a": 5},
+    "sZDO": {
+        "FirmwareVersion": "00000013",
+        "DeviceName": '{"deviceName":"Cuisine","ShortID_d":53605}',
+    },
+    "sBasicS": {"ManufactureName": "Salus", "ModelIdentifier": "ALTHRSQ800WRF"},
+    "sZDOInfo": {"OnlineStatus_i": 1},
+    "sTherS": {
+        "RunningState": 0,
+        "LocalTemperature_x100": 1700,
+        "MinCoolSetpoint_x100": 1600,
+        "CoolingSetpoint_x100": 2300,
+        "SystemMode": 0,
+        "HeatingSetpoint_x100": 1700,
+        "MaxHeatSetpoint_x100": 3100,
+        "MinHeatSetpoint_x100": 1700,
+        "MaxCoolSetpoint_x100": 2500,
+    },
+    "sTherUIS": {"LockKey": 0},
+    "sComm": {"HoldType": 0, "HVACMaster": 1, "ManualSysMode": 0},
+}
+
+
+def _device(system_mode: int = 0, hold_type: int = 0):
+    payload = copy.deepcopy(CUISINE)
+    payload["sTherS"]["SystemMode"] = system_mode
+    payload["sComm"]["HoldType"] = hold_type
+    return parse_climate_device(payload)
+
+
+class AlthParsingTest(unittest.TestCase):
+    def test_system_mode_zero_is_off(self) -> None:
+        device = _device(system_mode=0)
+        self.assertEqual(device.hvac_mode, "off")
+        self.assertEqual(device.hvac_action, "off")
+        self.assertIn("off", device.hvac_modes)
+
+    def test_heat_cool_fan_and_dry_modes(self) -> None:
+        self.assertEqual(_device(system_mode=4).hvac_mode, "heat")
+        self.assertEqual(_device(system_mode=3).hvac_mode, "cool")
+        self.assertEqual(_device(system_mode=7).hvac_mode, "fan_only")
+        self.assertEqual(_device(system_mode=8).hvac_mode, "dry")
+
+    def test_modes_offered(self) -> None:
+        self.assertEqual(
+            set(_device().hvac_modes),
+            {"off", "heat", "cool", "fan_only", "dry", "auto"},
+        )
+
+
+class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
+    async def _gateway(self, device) -> tuple[IT600Gateway, AsyncMock]:
+        gateway = IT600Gateway(host="1.2.3.4", euid="001E5E0D32906128")
+        gateway._climate_devices = {device.unique_id: device}
+        request = AsyncMock()
+        gateway._make_encrypted_request = request
+        return gateway, request
+
+    @staticmethod
+    def _writes(request: AsyncMock) -> list[dict]:
+        return [
+            {k: v for k, v in call.args[1]["id"][0].items() if k != "data"}
+            for call in request.call_args_list
+        ]
+
+    async def test_mode_change_leaves_hold_type_alone(self) -> None:
+        for hold_type in (0, 2):
+            device = _device(system_mode=0, hold_type=hold_type)
+            gateway, request = await self._gateway(device)
+            await gateway.set_climate_device_mode(device.unique_id, "heat")
+            self.assertEqual(self._writes(request), [{"sTherS": {"SetSystemMode": 4}}])
+
+    async def test_fan_only_and_dry_modes(self) -> None:
+        for mode, code in (("fan_only", 7), ("dry", 8), ("cool", 3)):
+            device = _device(system_mode=0, hold_type=0)
+            gateway, request = await self._gateway(device)
+            await gateway.set_climate_device_mode(device.unique_id, mode)
+            self.assertEqual(self._writes(request), [{"sTherS": {"SetSystemMode": code}}])
+
+    async def test_off_preset_writes_system_mode_zero(self) -> None:
+        device = _device(system_mode=4, hold_type=0)
+        gateway, request = await self._gateway(device)
+        await gateway.set_climate_device_preset(device.unique_id, "Off")
+        self.assertEqual(self._writes(request), [{"sTherS": {"SetSystemMode": 0}}])
+
+
+if __name__ == "__main__":
+    unittest.main()

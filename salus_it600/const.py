@@ -31,6 +31,8 @@ HVAC_MODE_OFF = "off"
 HVAC_MODE_HEAT = "heat"
 HVAC_MODE_COOL = "cool"
 HVAC_MODE_AUTO = "auto"
+HVAC_MODE_FAN_ONLY = "fan_only"
+HVAC_MODE_DRY = "dry"
 
 # HVAC states
 CURRENT_HVAC_OFF = "off"
@@ -74,6 +76,8 @@ class SystemMode(IntEnum):
     COOL = 3
     HEAT = 4
     EMERGENCY_HEAT = 5
+    FAN_ONLY = 7
+    DRY = 8
 
 
 class RunningState(IntEnum):

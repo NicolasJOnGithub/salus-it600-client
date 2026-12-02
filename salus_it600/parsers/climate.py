@@ -23,6 +23,8 @@ from ..const import (
     HVAC_MODE_AUTO,
     HVAC_MODE_COOL,
     HVAC_MODE_HEAT,
+    HVAC_MODE_DRY,
+    HVAC_MODE_FAN_ONLY,
     HVAC_MODE_OFF,
     PRESET_AWAY,
     PRESET_ECO,
@@ -203,6 +205,10 @@ def _fan_coil_hvac_mode(system_mode: int | None, *, off_when_zero: bool = False)
     """
     if off_when_zero and system_mode == 0:
         return HVAC_MODE_OFF
+    if off_when_zero and system_mode == SystemMode.FAN_ONLY:
+        return HVAC_MODE_FAN_ONLY
+    if off_when_zero and system_mode == SystemMode.DRY:
+        return HVAC_MODE_DRY
     if system_mode == SystemMode.HEAT:
         return HVAC_MODE_HEAT
     if system_mode == SystemMode.COOL:
@@ -567,7 +573,14 @@ def _parse_fan_coil_climate_device(
             off_when_zero=is_alth,
         ),
         hvac_modes=(
-            (HVAC_MODE_OFF, HVAC_MODE_HEAT, HVAC_MODE_COOL, HVAC_MODE_AUTO)
+            (
+                HVAC_MODE_OFF,
+                HVAC_MODE_HEAT,
+                HVAC_MODE_COOL,
+                HVAC_MODE_FAN_ONLY,
+                HVAC_MODE_DRY,
+                HVAC_MODE_AUTO,
+            )
             if is_alth
             else (HVAC_MODE_HEAT, HVAC_MODE_COOL, HVAC_MODE_AUTO)
         ),

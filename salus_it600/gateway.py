@@ -27,6 +27,8 @@ from .const import (
     FAN_MODE_MEDIUM,
     HVAC_MODE_AUTO,
     HVAC_MODE_COOL,
+    HVAC_MODE_DRY,
+    HVAC_MODE_FAN_ONLY,
     HVAC_MODE_HEAT,
     HVAC_MODE_OFF,
     PRESET_AWAY,
@@ -153,6 +155,8 @@ _ALTH_HVAC_MODES = {
     HVAC_MODE_HEAT: SystemMode.HEAT,
     HVAC_MODE_COOL: SystemMode.COOL,
     HVAC_MODE_AUTO: SystemMode.AUTO,
+    HVAC_MODE_FAN_ONLY: SystemMode.FAN_ONLY,
+    HVAC_MODE_DRY: SystemMode.DRY,
 }
 _SQ610_HVAC_MODES = {
     HVAC_MODE_HEAT: SystemMode.HEAT,
@@ -1624,15 +1628,10 @@ class IT600Gateway:
     async def _set_alth_system_mode(self, device: Any, system_mode: int) -> None:
         """Write the system mode of an ALTHRSQ800 thermostat.
 
-        The Altech app refuses mode changes while the schedule is active, and
-        the schedule would put the mode back, so the schedule is switched to
-        a permanent hold first.
+        Only ``SystemMode`` is written: the hold type (follow schedule or
+        permanent hold) is left alone. Note that an enabled "mode schedule" on
+        the master thermostat may still change the mode at its set times.
         """
-        if device.preset_mode == PRESET_FOLLOW_SCHEDULE:
-            await self._write_device(
-                device,
-                {"sComm": {"SetHoldType": HoldType.PERMANENT_HOLD}},
-            )
         await self._write_device(
             device,
             {"sTherS": {"SetSystemMode": system_mode}},
