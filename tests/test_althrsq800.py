@@ -36,10 +36,11 @@ CUISINE = {
 }
 
 
-def _device(system_mode: int = 0, hold_type: int = 0):
+def _device(system_mode: int = 0, hold_type: int = 0, master: int = 0):
     payload = copy.deepcopy(CUISINE)
     payload["sTherS"]["SystemMode"] = system_mode
     payload["sComm"]["HoldType"] = hold_type
+    payload["sComm"]["HVACMaster"] = master
     return parse_climate_device(payload)
 
 
@@ -97,6 +98,26 @@ class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
         gateway, request = await self._gateway(device)
         await gateway.set_climate_device_preset(device.unique_id, "Off")
         self.assertEqual(self._writes(request), [{"sTherS": {"SetSystemMode": 0}}])
+
+    async def test_master_mode_change_also_writes_manual_sys_mode(self) -> None:
+        for mode, code in (("heat", 4), ("cool", 3), ("off", 0)):
+            device = _device(system_mode=0, master=1)
+            self.assertTrue(device.hvac_master)
+            gateway, request = await self._gateway(device)
+            await gateway.set_climate_device_mode(device.unique_id, mode)
+            self.assertEqual(
+                self._writes(request),
+                [{"sTherS": {"SetSystemMode": code}}, {"sComm": {"SetManualSysMode": code}}],
+            )
+
+    async def test_master_off_preset_also_writes_manual_sys_mode(self) -> None:
+        device = _device(system_mode=4, master=1)
+        gateway, request = await self._gateway(device)
+        await gateway.set_climate_device_preset(device.unique_id, "Off")
+        self.assertEqual(
+            self._writes(request),
+            [{"sTherS": {"SetSystemMode": 0}}, {"sComm": {"SetManualSysMode": 0}}],
+        )
 
     async def test_writes_the_mode_schedule(self) -> None:
         for enabled, value in ((True, 1), (False, 0)):

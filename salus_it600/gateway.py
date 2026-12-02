@@ -1631,11 +1631,19 @@ class IT600Gateway:
         Only ``SystemMode`` is written: the hold type (follow schedule or
         permanent hold) is left alone. Note that an enabled "mode schedule" on
         the master thermostat may still change the mode at its set times.
+
+        On the master, ``ManualSysMode`` is written too, as the Altech app does:
+        it is what makes the other zones follow the master's mode.
         """
         await self._write_device(
             device,
             {"sTherS": {"SetSystemMode": system_mode}},
         )
+        if device.hvac_master:
+            await self._write_device(
+                device,
+                {"sComm": {"SetManualSysMode": system_mode}},
+            )
 
     async def set_climate_device_mode(self, device_id: str, mode: str) -> None:
         """Set a climate HVAC mode supported by the target device."""

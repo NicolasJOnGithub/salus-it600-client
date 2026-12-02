@@ -616,6 +616,7 @@ def _parse_fan_coil_climate_device(
         cooling_capability_source="known_model",
         diagnostic_fields=climate_diagnostic_fields(diagnostic_payload),
         schedule_enabled=_alth_mode_schedule_enabled(device_status, scomm) if is_alth else None,
+        hvac_master=is_alth and _payload_int(scomm.get("HVACMaster")) == 1,
     )
 
 
