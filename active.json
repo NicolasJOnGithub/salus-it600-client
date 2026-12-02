@@ -4,7 +4,7 @@
     "LocalTemperature_x100": 1600,
     "MinCoolSetpoint_x100": 1600,
     "CoolingSetpoint_x100": 2450,
-    "SystemMode": 0,
+    "SystemMode": 4,
     "HeatingSetpoint_x100": 1700,
     "MaxHeatSetpoint_x100": 3100,
     "CoolingSetpoint_x100_a": 2450,
@@ -12,7 +12,7 @@
     "HeatingSetpoint_x100_a": 1700,
     "MaxCoolSetpoint_x100": 2500,
     "TempCalibration_x10": 0,
-    "SystemMode_a": 0
+    "SystemMode_a": 4
   },
   "sComm": {
     "FrostSetpoint_x100": 450,
@@ -44,7 +44,7 @@
     "WeekDisplay": 1,
     "OptimizeStart": 1,
     "OptimizeStop": 0,
-    "ManualSysMode": 0,
+    "ManualSysMode": 4,
     "KeyLockSetting": 0,
     "OccupancySensorState": 0
   },
@@ -54,7 +54,7 @@
     "DailyModeSchedule3": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
     "ScheduleType": 34,
     "Schedule3": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
-    "ModeScheduleEnable": 1,
+    "ModeScheduleEnable": 0,
     "Schedule1": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
     "TimeHoldEnable": 0,
     "Schedule2_a": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
