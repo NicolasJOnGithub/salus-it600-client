@@ -1817,33 +1817,6 @@ class IT600Gateway:
 
         await self._write_device(device, request_data)
 
-    async def set_climate_schedule_enabled(
-        self, device_id: str, enabled: bool
-    ) -> None:
-        """Enable or disable schedule mode via sTimeH.ModeScheduleEnable."""
-        
-        device = self._climate_devices.get(device_id)
-        if device is None:
-            raise IT600CommandError(f"Unknown climate device: {device_id}")
-    
-        await self._make_encrypted_request(
-            "write",
-            {
-                "requestAttr": "write",
-                "id": [
-                    {
-                        "data": {
-                            "DeviceType": device.device_type,
-                            "Endpoint": device.endpoint,
-                            "UniID": device_id,
-                        },
-                        "sTimeH": {"ModeScheduleEnable": 1 if enabled else 0},
-                    }
-                ],
-            },
-        )
-
-
     @staticmethod
     def round_to_half(number: float) -> float:
         """Round a number to the nearest half step."""
