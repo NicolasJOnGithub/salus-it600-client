@@ -615,7 +615,19 @@ def _parse_fan_coil_climate_device(
         online_status=online_status,
         cooling_capability_source="known_model",
         diagnostic_fields=climate_diagnostic_fields(diagnostic_payload),
+        schedule_enabled=_alth_mode_schedule_enabled(device_status, scomm) if is_alth else None,
     )
+
+
+def _alth_mode_schedule_enabled(device_status: dict[str, Any], scomm: dict[str, Any]) -> bool | None:
+    """Return the mode schedule state of an Altech master thermostat, None on the other zones."""
+    if _payload_int(scomm.get("HVACMaster")) != 1:
+        return None
+    time_h = device_status.get("sTimeH")
+    if not isinstance(time_h, dict):
+        return None
+    value = _payload_int(time_h.get("ModeScheduleEnable"))
+    return None if value is None else value == 1
 
 
 def _parse_trv_climate_device(
