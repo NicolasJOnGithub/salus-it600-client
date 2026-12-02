@@ -41,7 +41,12 @@ from ..const import (
     RunningState,
     SystemMode,
 )
-from ..device_models import BATTERY_OEM_MODELS, is_sq610_model, model_identifier
+from ..device_models import (
+    BATTERY_OEM_MODELS,
+    is_alth_thermostat_model,
+    is_sq610_model,
+    model_identifier,
+)
 from ..models import (
     BinarySensorDevice,
     ClimateDevice,
@@ -191,8 +196,13 @@ def _sq610_preset_modes(hold_type: int) -> tuple[str, ...]:
     )
 
 
-def _fan_coil_hvac_mode(system_mode: int | None) -> str:
-    """Return the FC600 Home Assistant-style HVAC mode."""
+def _fan_coil_hvac_mode(system_mode: int | None, *, off_when_zero: bool = False) -> str:
+    """Return the FC600 Home Assistant-style HVAC mode.
+
+    ALTHRSQ800 thermostats report an off system as ``SystemMode`` 0.
+    """
+    if off_when_zero and system_mode == 0:
+        return HVAC_MODE_OFF
     if system_mode == SystemMode.HEAT:
         return HVAC_MODE_HEAT
     if system_mode == SystemMode.COOL:
@@ -205,9 +215,12 @@ def _fan_coil_hvac_action(
     hold_type: int,
     system_mode: int | None,
     running_state: int | None,
+    off_when_zero: bool = False,
 ) -> str:
     """Return the FC600 current action from system and running state."""
     if hold_type == HoldType.STANDBY:
+        return CURRENT_HVAC_OFF
+    if off_when_zero and system_mode == 0:
         return CURRENT_HVAC_OFF
     if running_state == RunningState.IDLE:
         return CURRENT_HVAC_IDLE
@@ -517,7 +530,8 @@ def _parse_fan_coil_climate_device(
     max_heat_temp = _temperature_from_x100(ther.get("MaxHeatSetpoint_x100"))
     min_cool_temp = _temperature_from_x100(ther.get("MinCoolSetpoint_x100"))
     max_cool_temp = _temperature_from_x100(ther.get("MaxCoolSetpoint_x100"))
-    hvac_mode = _fan_coil_hvac_mode(system_mode)
+    is_alth = is_alth_thermostat_model(model_identifier(device_status))
+    hvac_mode = _fan_coil_hvac_mode(system_mode, off_when_zero=is_alth)
     active_system_mode = active_climate_system_mode(
         system_mode=system_mode,
         hvac_mode=hvac_mode,
@@ -550,8 +564,13 @@ def _parse_fan_coil_climate_device(
             hold_type=hold_type,
             system_mode=system_mode,
             running_state=running_state,
+            off_when_zero=is_alth,
         ),
-        hvac_modes=(HVAC_MODE_HEAT, HVAC_MODE_COOL, HVAC_MODE_AUTO),
+        hvac_modes=(
+            (HVAC_MODE_OFF, HVAC_MODE_HEAT, HVAC_MODE_COOL, HVAC_MODE_AUTO)
+            if is_alth
+            else (HVAC_MODE_HEAT, HVAC_MODE_COOL, HVAC_MODE_AUTO)
+        ),
         preset_mode=_fan_coil_preset_mode(hold_type),
         preset_modes=_fan_coil_preset_modes(hold_type),
         fan_mode=_fan_coil_fan_mode(fan_mode),

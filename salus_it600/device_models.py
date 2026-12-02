@@ -210,6 +210,13 @@ FC600_MODEL_TOKEN = "FC600"
 ALTH_THERMOSTAT_MODEL_TOKEN = "ALTHRSQ800"
 
 
+def is_alth_thermostat_model(model: Any) -> bool:
+    """Return whether a model is an Altech ALTHRSQ800 air-to-air zone thermostat."""
+    return isinstance(model, str) and model.upper().startswith(
+        ALTH_THERMOSTAT_MODEL_TOKEN
+    )
+
+
 def is_fan_coil_model(model: str | None) -> bool:
     """Return whether a model identifier is an FC600 fan-coil thermostat.
 

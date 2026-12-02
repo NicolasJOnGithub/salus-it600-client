@@ -25,11 +25,13 @@ from .const import (
     FAN_MODE_HIGH,
     FAN_MODE_LOW,
     FAN_MODE_MEDIUM,
+    HVAC_MODE_AUTO,
     HVAC_MODE_COOL,
     HVAC_MODE_HEAT,
     HVAC_MODE_OFF,
     PRESET_AWAY,
     PRESET_ECO,
+    PRESET_FOLLOW_SCHEDULE,
     PRESET_OFF,
     PRESET_PERMANENT_HOLD,
     PRESET_SCHEDULE_OVERRIDE,
@@ -42,6 +44,7 @@ from .const import (
 from .device_models import (
     MODEL_MINI_TRV,
     is_binary_sensor_summary,
+    is_alth_thermostat_model,
     is_fan_coil_model,
     is_sq610_model,
     is_trv_model,
@@ -145,6 +148,11 @@ _SQ610_PRESET_HOLD_TYPES = {
 _FAN_COIL_HVAC_MODES = {
     HVAC_MODE_HEAT: SystemMode.HEAT,
     HVAC_MODE_COOL: SystemMode.COOL,
+}
+_ALTH_HVAC_MODES = {
+    HVAC_MODE_HEAT: SystemMode.HEAT,
+    HVAC_MODE_COOL: SystemMode.COOL,
+    HVAC_MODE_AUTO: SystemMode.AUTO,
 }
 _SQ610_HVAC_MODES = {
     HVAC_MODE_HEAT: SystemMode.HEAT,
@@ -1575,6 +1583,11 @@ class IT600Gateway:
             return
         request_data: dict[str, dict[str, Any]]
 
+        if is_alth_thermostat_model(device.model) and preset == PRESET_OFF:
+            # The Altech app switches the system off with SystemMode 0.
+            await self._set_alth_system_mode(device, 0)
+            return
+
         if is_fan_coil_model(device.model):
             hold_value = _FAN_COIL_PRESET_HOLD_TYPES.get(
                 preset,
@@ -1608,12 +1621,36 @@ class IT600Gateway:
 
         await self._write_device(device, request_data)
 
+    async def _set_alth_system_mode(self, device: Any, system_mode: int) -> None:
+        """Write the system mode of an ALTHRSQ800 thermostat.
+
+        The Altech app refuses mode changes while the schedule is active, and
+        the schedule would put the mode back, so the schedule is switched to
+        a permanent hold first.
+        """
+        if device.preset_mode == PRESET_FOLLOW_SCHEDULE:
+            await self._write_device(
+                device,
+                {"sComm": {"SetHoldType": HoldType.PERMANENT_HOLD}},
+            )
+        await self._write_device(
+            device,
+            {"sTherS": {"SetSystemMode": system_mode}},
+        )
+
     async def set_climate_device_mode(self, device_id: str, mode: str) -> None:
         """Set a climate HVAC mode supported by the target device."""
 
         device = self._require_device(device_id, self._climate_devices, "climate")
         mode = _validate_supported_value(mode, "mode", device.hvac_modes)
         request_data: dict[str, dict[str, Any]]
+
+        if is_alth_thermostat_model(device.model):
+            await self._set_alth_system_mode(
+                device,
+                0 if mode == HVAC_MODE_OFF else _ALTH_HVAC_MODES[mode],
+            )
+            return
 
         if is_fan_coil_model(device.model):
             request_data = {
