@@ -183,8 +183,9 @@ def parse_control_box_zone_sensor_devices(
 
     specs = (
         ("output", "output", "ZoneOutputPercentage", "%", None),
-        # DamMaxP is the damper's maximum opening angle (0-90°), not a percentage.
+        # DamMinP / DamMaxP are the damper's opening angles (0-90°), not percentages.
         ("damper_max", "damper max", "DamMaxP", "°", "diagnostic"),
+        ("damper_min", "damper min", "DamMinP", "°", "diagnostic"),
     )
     sensors: list[SensorDevice] = []
     for suffix, name, field, unit, category in specs:
