@@ -71,6 +71,7 @@ from .common import (
     _common_device_args,
     _hold_type,
     _humidity_percent,
+    _numeric_value,
     _signal_sensor_devices,
     _temperature_from_x100,
     _voltage_to_battery_pct,
@@ -558,9 +559,12 @@ def _parse_fan_coil_climate_device(
     online_status = _online_status(device_status)
     diagnostic_payload = _climate_diagnostic_payload(device_status, ther, scomm)
 
+    humidity = device_status.get("sHumiS")
     return ClimateDevice(
         **_climate_common_args(device_status, unique_id),
-        current_humidity=None,
+        current_humidity=(
+            _humidity_percent(humidity.get("MeasuredValue_x100")) if isinstance(humidity, dict) else None
+        ),
         current_temperature=_temperature_from_x100(ther.get("LocalTemperature_x100")),
         target_temperature=active_setpoint if active_setpoint is not None else 20.0,
         max_temp=max_temp if max_temp is not None else 40.0,
@@ -764,6 +768,23 @@ def parse_climate_sensor_devices(
                         entity_category="diagnostic",
                     )
                 )
+
+    # Altech thermostats report their battery level directly.
+    power = device_status.get("sPowerS")
+    remaining = _numeric_value(power.get("BatteryRemaining")) if isinstance(power, dict) else None
+    if is_alth_thermostat_model(model) and remaining is not None and 0 <= remaining <= 100:
+        sensors.append(
+            _child_sensor_device(
+                device_status,
+                f"{unique_id}_battery",
+                f"{climate_device.name} Battery",
+                state=int(remaining),
+                unit_of_measurement="%",
+                device_class="battery",
+                parent_unique_id=unique_id,
+                entity_category="diagnostic",
+            )
+        )
 
     if not any(sensor.unique_id == f"{unique_id}_battery" for sensor in sensors):
         voltage_raw = device_status.get("sPowerS", {}).get("BatteryVoltage_x10")

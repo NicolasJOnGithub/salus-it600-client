@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock
 from salus_it600.exceptions import IT600ValidationError
 from salus_it600.gateway import IT600Gateway
 from salus_it600.parsers import parse_climate_device
+from salus_it600.parsers.climate import parse_climate_sensor_devices
 
 CUISINE = {
     "data": {"DeviceType": 100, "Endpoint": 1, "UniID": "001e5e0902ca5389"},
@@ -62,6 +63,26 @@ class AlthParsingTest(unittest.TestCase):
             set(_device().hvac_modes),
             {"off", "heat", "cool", "fan_only", "dry", "auto"},
         )
+
+
+class AlthHumidityAndBatteryTest(unittest.TestCase):
+    def _payload(self) -> dict:
+        payload = copy.deepcopy(CUISINE)
+        payload["sHumiS"] = {"MaxMeasuredValue": 7539, "MeasuredValue_x100": 6508, "MinMeasuredValue": 0}
+        payload["sPowerS"] = {"BatteryRemaining": 87, "BatteryVoltage_x10": 39}
+        return payload
+
+    def test_humidity_comes_from_shumis(self) -> None:
+        self.assertAlmostEqual(parse_climate_device(self._payload()).current_humidity, 65.08)
+        self.assertIsNone(_device().current_humidity)
+
+    def test_sensors_use_battery_remaining(self) -> None:
+        payload = self._payload()
+        device = parse_climate_device(payload)
+        sensors = {s.unique_id: s for s in parse_climate_sensor_devices(payload, device)}
+        self.assertAlmostEqual(sensors["001e5e0902ca5389_humidity"].state, 65.08)
+        battery = [s for s in sensors.values() if s.unique_id.endswith("_battery")]
+        self.assertEqual([b.state for b in battery], [87])
 
 
 class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
