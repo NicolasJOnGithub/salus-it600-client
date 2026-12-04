@@ -621,7 +621,14 @@ def _parse_fan_coil_climate_device(
         diagnostic_fields=climate_diagnostic_fields(diagnostic_payload),
         schedule_enabled=_alth_mode_schedule_enabled(device_status, scomm) if is_alth else None,
         hvac_master=is_alth and _payload_int(scomm.get("HVACMaster")) == 1,
+        optimum_start=_payload_flag(scomm.get("OptimizeStart")) if is_alth else None,
     )
+
+
+def _payload_flag(value: Any) -> bool | None:
+    """Return a 0/1 payload field as a bool, None when missing or not an int."""
+    number = _payload_int(value)
+    return None if number is None else number == 1
 
 
 def _alth_mode_schedule_enabled(device_status: dict[str, Any], scomm: dict[str, Any]) -> bool | None:
@@ -857,6 +864,27 @@ def parse_climate_binary_sensor_devices(
                     parent_unique_id=unique_id,
                     entity_category="diagnostic",
                     extra_state_attributes={"errors": active_battery},
+                )
+            )
+
+    power = device_status.get("sPowerS")
+    if is_alth_thermostat_model(model) and isinstance(power, dict):
+        low_battery = _payload_int(power.get("ErrorPowerSLowBattery"))
+        alarm = _payload_int(power.get("ErrorBatteryAlarmState_d"))
+        if low_battery is not None or alarm is not None:
+            sensors.append(
+                _child_binary_sensor_device(
+                    device_status,
+                    f"{unique_id}_battery_error",
+                    f"{climate_device.name} Battery problem",
+                    is_on=bool(low_battery) or bool(alarm),
+                    device_class="battery",
+                    parent_unique_id=unique_id,
+                    entity_category="diagnostic",
+                    extra_state_attributes={
+                        "ErrorPowerSLowBattery": low_battery,
+                        "ErrorBatteryAlarmState_d": alarm,
+                    },
                 )
             )
 

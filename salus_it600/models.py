@@ -367,6 +367,8 @@ class ClimateDevice:
     schedule_enabled: bool | None = None
     # Altech only: sComm.HVACMaster, the zone thermostat that drives the other zones.
     hvac_master: bool = False
+    # Altech only: sComm.OptimizeStart, start early to reach the setpoint on time. None when not supported.
+    optimum_start: bool | None = None
 
     def __post_init__(self) -> None:
         """Normalize mutable constructor inputs for a frozen snapshot."""

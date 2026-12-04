@@ -1744,6 +1744,18 @@ class IT600Gateway:
 
         await self._write_device(device, {"sTimeH": {"SetModeScheduleEnable": int(enabled)}})
 
+    async def set_climate_optimum_start(self, device_id: str, enabled: bool) -> None:
+        """Enable or disable optimum start on an Altech thermostat."""
+
+        if not isinstance(enabled, bool):
+            raise TypeError("enabled must be a bool")
+
+        device = self._require_device(device_id, self._climate_devices, "climate")
+        if device.optimum_start is None:
+            raise IT600ValidationError(f"Climate device {device_id} does not support optimum start")
+
+        await self._write_device(device, {"sComm": {"SetOptimizeStart": int(enabled)}})
+
     async def set_mini_trv_mode(self, device_id: str, mode: MiniTrvMode) -> None:
         """Set an it600MINITRV to Auto, Manual On (open) or Manual Off (closed).
 

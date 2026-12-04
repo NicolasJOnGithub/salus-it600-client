@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock
 from salus_it600.exceptions import IT600ValidationError
 from salus_it600.gateway import IT600Gateway
 from salus_it600.parsers import parse_climate_device
-from salus_it600.parsers.climate import parse_climate_sensor_devices
+from salus_it600.parsers.climate import parse_climate_binary_sensor_devices, parse_climate_sensor_devices
 
 CUISINE = {
     "data": {"DeviceType": 100, "Endpoint": 1, "UniID": "001e5e0902ca5389"},
@@ -84,6 +84,27 @@ class AlthHumidityAndBatteryTest(unittest.TestCase):
         battery = [s for s in sensors.values() if s.unique_id.endswith("_battery")]
         self.assertEqual([b.state for b in battery], [87])
 
+    def test_battery_alarm(self) -> None:
+        for low, alarm, expected in ((0, 0, False), (1, 0, True), (0, 1, True)):
+            payload = self._payload()
+            payload["sPowerS"].update(ErrorPowerSLowBattery=low, ErrorBatteryAlarmState_d=alarm)
+            device = parse_climate_device(payload)
+            binaries = {s.unique_id: s for s in parse_climate_binary_sensor_devices(payload, device)}
+            self.assertIs(binaries["001e5e0902ca5389_battery_error"].is_on, expected)
+
+    def test_no_battery_alarm_without_power_block(self) -> None:
+        device = _device()
+        payload = copy.deepcopy(CUISINE)
+        ids = [s.unique_id for s in parse_climate_binary_sensor_devices(payload, device)]
+        self.assertNotIn("001e5e0902ca5389_battery_error", ids)
+
+    def test_optimum_start(self) -> None:
+        for raw, expected in ((1, True), (0, False)):
+            payload = copy.deepcopy(CUISINE)
+            payload["sComm"]["OptimizeStart"] = raw
+            self.assertIs(parse_climate_device(payload).optimum_start, expected)
+        self.assertIsNone(_device().optimum_start)
+
 
 class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
     async def _gateway(self, device) -> tuple[IT600Gateway, AsyncMock]:
@@ -146,6 +167,22 @@ class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
             gateway, request = await self._gateway(device)
             await gateway.set_climate_schedule_enabled(device.unique_id, enabled)
             self.assertEqual(self._writes(request), [{"sTimeH": {"SetModeScheduleEnable": value}}])
+
+    async def test_writes_optimum_start(self) -> None:
+        for enabled, value in ((True, 1), (False, 0)):
+            payload = copy.deepcopy(CUISINE)
+            payload["sComm"]["OptimizeStart"] = 1 - value
+            device = parse_climate_device(payload)
+            gateway, request = await self._gateway(device)
+            await gateway.set_climate_optimum_start(device.unique_id, enabled)
+            self.assertEqual(self._writes(request), [{"sComm": {"SetOptimizeStart": value}}])
+
+    async def test_rejects_optimum_start_when_unsupported(self) -> None:
+        device = _device()
+        gateway, request = await self._gateway(device)
+        with self.assertRaises(IT600ValidationError):
+            await gateway.set_climate_optimum_start(device.unique_id, True)
+        request.assert_not_called()
 
     async def test_rejects_a_zone_without_mode_schedule(self) -> None:
         device = _schedule_device(1, master=0)
