@@ -182,11 +182,12 @@ def parse_control_box_zone_sensor_devices(
     label = (thermostat_names or {}).get(bound, f"Zone {endpoint}")
 
     specs = (
-        ("output", "output", "ZoneOutputPercentage", None),
-        ("damper_max", "damper max", "DamMaxP", "diagnostic"),
+        ("output", "output", "ZoneOutputPercentage", "%", None),
+        # DamMaxP is the damper's maximum opening angle (0-90°), not a percentage.
+        ("damper_max", "damper max", "DamMaxP", "°", "diagnostic"),
     )
     sensors: list[SensorDevice] = []
-    for suffix, name, field, category in specs:
+    for suffix, name, field, unit, category in specs:
         value = _numeric_value(comm.get(field))
         if value is None:
             continue
@@ -196,7 +197,7 @@ def parse_control_box_zone_sensor_devices(
                 f"{base_unique_id}_zone{endpoint}_{suffix}",
                 f"{parent_name} {label} {name}",
                 state=int(value),
-                unit_of_measurement="%",
+                unit_of_measurement=unit,
                 device_class=None,
                 parent_unique_id=base_unique_id,
                 entity_category=category,
