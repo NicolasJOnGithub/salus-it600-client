@@ -1,8 +1,10 @@
 """Save the state of every Altech thermostat and control box (read-only).
 
-Usage (from the salus-it600-client folder, with the client installed):
+Usage, from the salus-it600-client folder:
 
-    python dump_altech.py --host GATEWAY_IP --euid GATEWAY_EUID --out before.json
+    python scripts/dump_altech.py --host GATEWAY_IP --euid GATEWAY_EUID --out before.json
+
+Dumps saved at the repo root are git-ignored (*.json, *.csv).
 
 Nothing is written to the gateway. For every Altech thermostat (ALTHRSQ800) and control
 box (ALTHRCU800) endpoint, every block is saved, from readall and the deviceid detail,
@@ -14,8 +16,13 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import sys
+from pathlib import Path
 
-from salus_it600.gateway import IT600Gateway
+# Run from a checkout without installing the client.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from salus_it600.gateway import IT600Gateway  # noqa: E402
 
 REDACTED = {"PINLockCode"}
 
