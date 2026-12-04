@@ -1,7 +1,29 @@
 {
   "001e5e0902c5be47/1": {
+    "DeviceL": {
+      "AttributeList": "000100100003001100330034003700050008001b002100410042000b",
+      "ClusterIDList_i": "000000030b05fc04fc0ffc110019#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 769,
+      "DeviceType": 100,
+      "ModelIdentifier_i": "ALTHRCU800",
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
     "model": "ALTHRCU800",
     "name": "ALTHCU800 Control Box 1",
+    "sAWSReg": {
+      "DailyTH": 500,
+      "DailyTHOver": 1
+    },
+    "sBasicS": {
+      "ApplicationVersion_d": 0,
+      "HardwareVersion": "33",
+      "ManufactureName": "Salus",
+      "ModelIdentifier": "ALTHRCU800",
+      "PowerSource": 0,
+      "StackVersion_d": 0
+    },
     "sComm": {
       "DamMaxP": 90,
       "DamMinP": 0,
@@ -15,6 +37,16 @@
       "MasterFan": 2,
       "MasterMode": 0
     },
+    "sDiadS": {
+      "LastMessageRSSI_d": -46
+    },
+    "sEndpt": {
+      "DeviceType": 769,
+      "Endpoint_i": 1
+    },
+    "sGenSche": {
+      "UpdateGenScheStatus": 0
+    },
     "sIntCtr": {
       "Baudrate": 10,
       "DeviceModel": "0x0000",
@@ -24,95 +56,297 @@
       "SlaveAddress": 1,
       "TemperatureResolution": 0,
       "TemperatureUnit": 22
-    }
+    },
+    "sOTA": {
+      "OTAStatus_d": 0
+    },
+    "sZDO": {
+      "DeviceName": "{\"deviceName\":\"ALTHCU800 Control Box 1\",\"ShortID_d\":37299}",
+      "FirmwareVersion": "00170A32",
+      "JoinConfigVersion_i": "260528",
+      "LeaveNetwork": 0,
+      "LeaveRequest_d": 0,
+      "MACAddress": "001e5e0902c5be47",
+      "ProtocalType_i": 2,
+      "ShortID_d": 37299
+    },
+    "sZDOInfo": {
+      "JoinConfigEnd": 1,
+      "OnlineState": 1,
+      "OnlineStatus_i": 1
+    },
+    "status": "success"
   },
   "001e5e0902c5be47/2": {
+    "DeviceL": {
+      "AttributeList": "0001001000080021002b0019001c001f0030",
+      "ClusterIDList_i": "0003fc04fc0a020102020405fc0c#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 2,
+      "DeviceType": 100,
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
     "model": "",
     "name": "",
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 1,
+      "BindingList1": "8953ca02095e1e0001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 0,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "StartFBReqResp": 0
+    },
     "sComm": {
       "DamMaxP": 90,
       "DamMinP": 5,
       "DeviceErrorCode": "0000000000000000",
       "HVACMaster": 1,
       "ZoneOutputPercentage": 0
-    }
+    },
+    "sEndpt": {
+      "DeviceType": 2,
+      "Endpoint_i": 2
+    },
+    "status": "success"
   },
   "001e5e0902c5be47/3": {
+    "DeviceL": {
+      "AttributeList": "0001001000080021002b0019001c001f0030",
+      "ClusterIDList_i": "0003fc04fc0a020102020405fc0c#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 2,
+      "DeviceType": 100,
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
     "model": "",
     "name": "",
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 1,
+      "BindingList1": "9357ca02095e1e0001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 0,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "RemoveBindRequestResponse": 0,
+      "StartFBReqResp": 0
+    },
     "sComm": {
       "DamMaxP": 90,
       "DamMinP": 5,
       "DeviceErrorCode": "0000000000000000",
       "HVACMaster": 0,
       "ZoneOutputPercentage": 0
-    }
+    },
+    "sEndpt": {
+      "DeviceType": 2,
+      "Endpoint_i": 3
+    },
+    "status": "success"
   },
   "001e5e0902c5be47/4": {
+    "DeviceL": {
+      "AttributeList": "0001001000080021002b0019001c001f0030",
+      "ClusterIDList_i": "0003fc04fc0a020102020405fc0c#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 2,
+      "DeviceType": 100,
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
     "model": "",
     "name": "",
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 1,
+      "BindingList1": "8353ca02095e1e0001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 0,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "StartFBReqResp": 0
+    },
     "sComm": {
       "DamMaxP": 90,
       "DamMinP": 5,
       "DeviceErrorCode": "0000000000000000",
       "HVACMaster": 0,
       "ZoneOutputPercentage": 0
-    }
+    },
+    "sEndpt": {
+      "DeviceType": 2,
+      "Endpoint_i": 4
+    },
+    "status": "success"
   },
   "001e5e0902c5be47/5": {
+    "DeviceL": {
+      "AttributeList": "0001001000080021002b0019001c001f0030",
+      "ClusterIDList_i": "0003fc04fc0a020102020405fc0c#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 2,
+      "DeviceType": 100,
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
     "model": "",
     "name": "",
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 1,
+      "BindingList1": "2157ca02095e1e0001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 0,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "StartFBReqResp": 0
+    },
     "sComm": {
       "DamMaxP": 90,
       "DamMinP": 5,
       "DeviceErrorCode": "0000000000000000",
       "HVACMaster": 0,
       "ZoneOutputPercentage": 0
-    }
+    },
+    "sEndpt": {
+      "DeviceType": 2,
+      "Endpoint_i": 5
+    },
+    "status": "success"
   },
   "001e5e0902c5be47/6": {
+    "DeviceL": {
+      "AttributeList": "0001001000080021002b0019001c001f0030",
+      "ClusterIDList_i": "0003fc04fc0a020102020405fc0c#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 2,
+      "DeviceType": 100,
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
     "model": "",
     "name": "",
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 1,
+      "BindingList1": "db54ca02095e1e0001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 0,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "StartFBReqResp": 0
+    },
     "sComm": {
       "DamMaxP": 90,
       "DamMinP": 5,
       "DeviceErrorCode": "0000000000000000",
       "HVACMaster": 0,
       "ZoneOutputPercentage": 0
-    }
+    },
+    "sEndpt": {
+      "DeviceType": 2,
+      "Endpoint_i": 6
+    },
+    "status": "success"
   },
   "001e5e0902c5be47/7": {
+    "DeviceL": {
+      "AttributeList": "0001001000080021002b0019001c001f0030",
+      "ClusterIDList_i": "0003fc04fc0a020102020405fc0c#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 2,
+      "DeviceType": 100,
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
     "model": "",
     "name": "",
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 1,
+      "BindingList1": "f353ca02095e1e0001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 0,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "StartFBReqResp": 0
+    },
     "sComm": {
       "DamMaxP": 90,
       "DamMinP": 5,
       "DeviceErrorCode": "0000000000000000",
       "HVACMaster": 0,
       "ZoneOutputPercentage": 0
-    }
+    },
+    "sEndpt": {
+      "DeviceType": 2,
+      "Endpoint_i": 7
+    },
+    "status": "success"
   },
   "001e5e0902c5be47/8": {
+    "DeviceL": {
+      "AttributeList": "0001001000080021002b0019001c001f0030",
+      "ClusterIDList_i": "0003fc04fc0a020102020405fc0c#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 2,
+      "DeviceType": 100,
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
     "model": "",
     "name": "",
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 1,
+      "BindingList1": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 1,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42
+    },
     "sComm": {
       "DamMaxP": 46,
       "DamMinP": 0,
       "DeviceErrorCode": "0000000000000000",
       "HVACMaster": 0,
       "ZoneOutputPercentage": 0
-    }
+    },
+    "sEndpt": {
+      "DeviceType": 2,
+      "Endpoint_i": 8
+    },
+    "status": "success"
   },
   "001e5e0902c5be47/9": {
+    "DeviceL": {
+      "AttributeList": "0001001000080021002b0019001c001f0030",
+      "ClusterIDList_i": "0003fc04fc0a020102020405fc0c#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 2,
+      "DeviceType": 100,
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
     "model": "",
     "name": "",
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 1,
+      "BindingList1": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 1,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42
+    },
     "sComm": {
       "DamMaxP": 46,
       "DamMinP": 0,
       "DeviceErrorCode": "0000000000000000",
       "HVACMaster": 0,
       "ZoneOutputPercentage": 0
-    }
+    },
+    "sEndpt": {
+      "DeviceType": 2,
+      "Endpoint_i": 9
+    },
+    "status": "success"
   },
   "001e5e0902ca5383/1": {
     "model": "ALTHRSQ800WRF",
