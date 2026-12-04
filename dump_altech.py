@@ -4,8 +4,9 @@ Usage (from the salus-it600-client folder, with the client installed):
 
     python dump_altech.py --host GATEWAY_IP --euid GATEWAY_EUID --out before.json
 
-Nothing is written to the gateway. For each ALTHRSQ800 thermostat and ALTHRCU800
-control box endpoint, only the mode-related blocks are saved; PINLockCode is removed.
+Nothing is written to the gateway. Thermostats (ALTHRSQ800): the mode-related blocks.
+Control box (ALTHRCU800, every endpoint): every block, from readall and the deviceid
+detail, to look for unknown fields such as the static pressure. PINLockCode is removed.
 """
 
 from __future__ import annotations
@@ -47,13 +48,21 @@ async def main() -> None:
     async with IT600Gateway(host=args.host, euid=args.euid) as gateway:
         await gateway.connect()
         response = await gateway._make_encrypted_request("read", {"requestAttr": "readall"})
-
-    items = response.get("id", [])
-    box_ids = {
-        item.get("data", {}).get("UniID")
-        for item in items
-        if "sCtrBox" in item or _model(item).upper().startswith("ALTHRCU")
-    }
+        items = response.get("id", [])
+        box_ids = {
+            item.get("data", {}).get("UniID")
+            for item in items
+            if "sCtrBox" in item or _model(item).upper().startswith("ALTHRCU")
+        }
+        box_items = [i for i in items if i.get("data", {}).get("UniID") in box_ids]
+        details = {}
+        if box_items:
+            detail = await gateway._make_encrypted_request(
+                "read", {"requestAttr": "deviceid", "id": [{"data": i["data"]} for i in box_items]}
+            )
+            for item in detail.get("id", []):
+                data = item.get("data", {})
+                details[(data.get("UniID"), data.get("Endpoint"))] = item
 
     snapshot = {}
     for item in items:
@@ -61,10 +70,20 @@ async def main() -> None:
         unique_id = data.get("UniID")
         if not (_model(item).upper().startswith("ALTH") or unique_id in box_ids):
             continue
+        if unique_id in box_ids:
+            # Control box: every block, the deviceid detail completing the readall summary.
+            merged = {**item, **details.get((unique_id, data.get("Endpoint")), {})}
+            wanted = [b for b in merged if b != "data"]
+        else:
+            merged, wanted = item, BLOCKS
         blocks = {
-            block: {k: v for k, v in item[block].items() if k not in REDACTED}
-            for block in BLOCKS
-            if isinstance(item.get(block), dict)
+            block: (
+                {k: v for k, v in merged[block].items() if k not in REDACTED}
+                if isinstance(merged[block], dict)
+                else merged[block]
+            )
+            for block in wanted
+            if block in merged
         }
         if not blocks:
             continue
