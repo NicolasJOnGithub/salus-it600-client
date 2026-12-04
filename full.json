@@ -1,0 +1,1351 @@
+{
+  "001e5e0902c5be47/1": {
+    "DeviceL": {
+      "AttributeList": "000100100003001100330034003700050008001b002100410042000b",
+      "ClusterIDList_i": "000000030b05fc04fc0ffc110019#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 769,
+      "DeviceType": 100,
+      "ModelIdentifier_i": "ALTHRCU800",
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
+    "model": "ALTHRCU800",
+    "name": "ALTHCU800 Control Box 1",
+    "sAWSReg": {
+      "DailyTH": 500,
+      "DailyTHOver": 1
+    },
+    "sBasicS": {
+      "ApplicationVersion_d": 0,
+      "HardwareVersion": "33",
+      "ManufactureName": "Salus",
+      "ModelIdentifier": "ALTHRCU800",
+      "PowerSource": 0,
+      "StackVersion_d": 0
+    },
+    "sComm": {
+      "DamMaxP": 90,
+      "DamMinP": 0,
+      "DeviceErrorCode": "0000000000000000",
+      "DisableOnOffSwitch": 0,
+      "ZoneOutputPercentage": 0
+    },
+    "sCtrBox": {
+      "HeatPumpRunningTime": "15010101",
+      "MasterEUID": "001E5E0902CA5389",
+      "MasterFan": 2,
+      "MasterMode": 0
+    },
+    "sDiadS": {
+      "LastMessageRSSI_d": -46
+    },
+    "sEndpt": {
+      "DeviceType": 769,
+      "Endpoint_i": 1
+    },
+    "sGenSche": {
+      "UpdateGenScheStatus": 0
+    },
+    "sIntCtr": {
+      "Baudrate": 10,
+      "DeviceModel": "0x0000",
+      "DeviceVersion": "0x0000",
+      "ErrorStatus": 0,
+      "RunningStatus": 2066,
+      "SlaveAddress": 1,
+      "TemperatureResolution": 0,
+      "TemperatureUnit": 22
+    },
+    "sOTA": {
+      "OTAStatus_d": 0
+    },
+    "sZDO": {
+      "DeviceName": "{\"deviceName\":\"ALTHCU800 Control Box 1\",\"ShortID_d\":37299}",
+      "FirmwareVersion": "00170A32",
+      "JoinConfigVersion_i": "260528",
+      "LeaveNetwork": 0,
+      "LeaveRequest_d": 0,
+      "MACAddress": "001e5e0902c5be47",
+      "ProtocalType_i": 2,
+      "ShortID_d": 37299
+    },
+    "sZDOInfo": {
+      "JoinConfigEnd": 1,
+      "OnlineState": 1,
+      "OnlineStatus_i": 1
+    },
+    "status": "success"
+  },
+  "001e5e0902c5be47/2": {
+    "DeviceL": {
+      "AttributeList": "0001001000080021002b0019001c001f0030",
+      "ClusterIDList_i": "0003fc04fc0a020102020405fc0c#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 2,
+      "DeviceType": 100,
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
+    "model": "",
+    "name": "",
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 1,
+      "BindingList1": "8953ca02095e1e0001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 0,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "StartFBReqResp": 0
+    },
+    "sComm": {
+      "DamMaxP": 90,
+      "DamMinP": 5,
+      "DeviceErrorCode": "0000000000000000",
+      "HVACMaster": 1,
+      "ZoneOutputPercentage": 0
+    },
+    "sEndpt": {
+      "DeviceType": 2,
+      "Endpoint_i": 2
+    },
+    "status": "success"
+  },
+  "001e5e0902c5be47/3": {
+    "DeviceL": {
+      "AttributeList": "0001001000080021002b0019001c001f0030",
+      "ClusterIDList_i": "0003fc04fc0a020102020405fc0c#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 2,
+      "DeviceType": 100,
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
+    "model": "",
+    "name": "",
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 1,
+      "BindingList1": "9357ca02095e1e0001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 0,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "RemoveBindRequestResponse": 0,
+      "StartFBReqResp": 0
+    },
+    "sComm": {
+      "DamMaxP": 90,
+      "DamMinP": 5,
+      "DeviceErrorCode": "0000000000000000",
+      "HVACMaster": 0,
+      "ZoneOutputPercentage": 0
+    },
+    "sEndpt": {
+      "DeviceType": 2,
+      "Endpoint_i": 3
+    },
+    "status": "success"
+  },
+  "001e5e0902c5be47/4": {
+    "DeviceL": {
+      "AttributeList": "0001001000080021002b0019001c001f0030",
+      "ClusterIDList_i": "0003fc04fc0a020102020405fc0c#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 2,
+      "DeviceType": 100,
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
+    "model": "",
+    "name": "",
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 1,
+      "BindingList1": "8353ca02095e1e0001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 0,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "StartFBReqResp": 0
+    },
+    "sComm": {
+      "DamMaxP": 90,
+      "DamMinP": 5,
+      "DeviceErrorCode": "0000000000000000",
+      "HVACMaster": 0,
+      "ZoneOutputPercentage": 0
+    },
+    "sEndpt": {
+      "DeviceType": 2,
+      "Endpoint_i": 4
+    },
+    "status": "success"
+  },
+  "001e5e0902c5be47/5": {
+    "DeviceL": {
+      "AttributeList": "0001001000080021002b0019001c001f0030",
+      "ClusterIDList_i": "0003fc04fc0a020102020405fc0c#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 2,
+      "DeviceType": 100,
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
+    "model": "",
+    "name": "",
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 1,
+      "BindingList1": "2157ca02095e1e0001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 0,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "StartFBReqResp": 0
+    },
+    "sComm": {
+      "DamMaxP": 90,
+      "DamMinP": 5,
+      "DeviceErrorCode": "0000000000000000",
+      "HVACMaster": 0,
+      "ZoneOutputPercentage": 0
+    },
+    "sEndpt": {
+      "DeviceType": 2,
+      "Endpoint_i": 5
+    },
+    "status": "success"
+  },
+  "001e5e0902c5be47/6": {
+    "DeviceL": {
+      "AttributeList": "0001001000080021002b0019001c001f0030",
+      "ClusterIDList_i": "0003fc04fc0a020102020405fc0c#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 2,
+      "DeviceType": 100,
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
+    "model": "",
+    "name": "",
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 1,
+      "BindingList1": "db54ca02095e1e0001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 0,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "StartFBReqResp": 0
+    },
+    "sComm": {
+      "DamMaxP": 90,
+      "DamMinP": 5,
+      "DeviceErrorCode": "0000000000000000",
+      "HVACMaster": 0,
+      "ZoneOutputPercentage": 0
+    },
+    "sEndpt": {
+      "DeviceType": 2,
+      "Endpoint_i": 6
+    },
+    "status": "success"
+  },
+  "001e5e0902c5be47/7": {
+    "DeviceL": {
+      "AttributeList": "0001001000080021002b0019001c001f0030",
+      "ClusterIDList_i": "0003fc04fc0a020102020405fc0c#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 2,
+      "DeviceType": 100,
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
+    "model": "",
+    "name": "",
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 1,
+      "BindingList1": "f353ca02095e1e0001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 0,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "StartFBReqResp": 0
+    },
+    "sComm": {
+      "DamMaxP": 90,
+      "DamMinP": 5,
+      "DeviceErrorCode": "0000000000000000",
+      "HVACMaster": 0,
+      "ZoneOutputPercentage": 0
+    },
+    "sEndpt": {
+      "DeviceType": 2,
+      "Endpoint_i": 7
+    },
+    "status": "success"
+  },
+  "001e5e0902c5be47/8": {
+    "DeviceL": {
+      "AttributeList": "0001001000080021002b0019001c001f0030",
+      "ClusterIDList_i": "0003fc04fc0a020102020405fc0c#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 2,
+      "DeviceType": 100,
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
+    "model": "",
+    "name": "",
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 1,
+      "BindingList1": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 1,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42
+    },
+    "sComm": {
+      "DamMaxP": 46,
+      "DamMinP": 0,
+      "DeviceErrorCode": "0000000000000000",
+      "HVACMaster": 0,
+      "ZoneOutputPercentage": 0
+    },
+    "sEndpt": {
+      "DeviceType": 2,
+      "Endpoint_i": 8
+    },
+    "status": "success"
+  },
+  "001e5e0902c5be47/9": {
+    "DeviceL": {
+      "AttributeList": "0001001000080021002b0019001c001f0030",
+      "ClusterIDList_i": "0003fc04fc0a020102020405fc0c#",
+      "DeviceEndpointNum_i": 9,
+      "DeviceSubType": 2,
+      "DeviceType": 100,
+      "UnquieID": "001e5e0902c5be47",
+      "getModelIdentifierFlag_i": 1
+    },
+    "model": "",
+    "name": "",
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 1,
+      "BindingList1": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 1,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42
+    },
+    "sComm": {
+      "DamMaxP": 46,
+      "DamMinP": 0,
+      "DeviceErrorCode": "0000000000000000",
+      "HVACMaster": 0,
+      "ZoneOutputPercentage": 0
+    },
+    "sEndpt": {
+      "DeviceType": 2,
+      "Endpoint_i": 9
+    },
+    "status": "success"
+  },
+  "001e5e0902ca5383/1": {
+    "DeviceL": {
+      "AttributeList": "00010010000300110033003400370005000700080019001c001d001a001f001b0021002b00300041000b0042",
+      "ClusterIDList_i": "00000001000300040020020102020204040204050b05fc04fc0afc0cfc0f0019fc11#",
+      "DeviceEndpointNum_i": 1,
+      "DeviceSubType": 769,
+      "DeviceType": 100,
+      "ModelIdentifier_i": "ALTHRSQ800WRF",
+      "UnquieID": "001e5e0902ca5383",
+      "getModelIdentifierFlag_i": 1
+    },
+    "model": "ALTHRSQ800WRF",
+    "name": "Salle de Jeu",
+    "sAWSReg": {
+      "DailyTH": 500,
+      "DailyTHOver": 0
+    },
+    "sBasicS": {
+      "ApplicationVersion_d": 0,
+      "HardwareVersion": "1",
+      "ManufactureName": "Salus",
+      "ModelIdentifier": "ALTHRSQ800WRF",
+      "PowerSource": 3,
+      "StackVersion_d": 0
+    },
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 4,
+      "BindingList1": "47bec502095e1e000447bec502095e1e0001000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingList2": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 2,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "RemoveBindRequestResponse": 0,
+      "StartFBReqResp": 0
+    },
+    "sComm": {
+      "CoolingControlAlgorithm": 0,
+      "DeviceErrorCode": "0000000000000000",
+      "FrostSetpoint_x100": 450,
+      "HVACMaster": 0,
+      "HeatingControlAlgorithm": 0,
+      "HoldType": 0,
+      "HoldType_a": 0,
+      "HolidayActive": 0,
+      "HolidayCoolingSetpoint": 2000,
+      "HolidayFanMode": 5,
+      "HolidayHeatingSetpoint": 1950,
+      "HolidaySysMode": 4,
+      "HumidityDisplay": 1,
+      "KeyLockSetting": 0,
+      "Language": 4,
+      "ManualFanMode": 5,
+      "ManualSysMode": 0,
+      "MaxFrostSetpoint_x100": 1500,
+      "MinFrostSetpoint_x100": 500,
+      "OptimizeStart": 0,
+      "OptimizeStop": 0,
+      "PermanentCoolingSetpoint": 2000,
+      "PermanentHeatingSetpoint": 2100,
+      "PinLockSetting": 0,
+      "SleepMode": 0,
+      "TempDisplayResolution_x10": 5,
+      "TimeDateDisplay": 1,
+      "TimeFormat24Hour": 1,
+      "WeekDisplay": 1
+    },
+    "sDiadS": {
+      "LastMessageLQI_d": 208,
+      "LastMessageRSSI_d": -47,
+      "ReadAverageMACRetryPerAPS_d": 0
+    },
+    "sEndpt": {
+      "DeviceType": 769,
+      "Endpoint_i": 1
+    },
+    "sFanS": {
+      "FanMode": 5,
+      "FanMode_a": 5
+    },
+    "sGenSche": {
+      "UpdateGenScheStatus": 0
+    },
+    "sHumiS": {
+      "MaxMeasuredValue": 6736,
+      "MeasuredValue_x100": 5994,
+      "MinMeasuredValue": 0
+    },
+    "sOTA": {
+      "OTAStatus_d": 0
+    },
+    "sPowerS": {
+      "BatteryRemaining": 94,
+      "BatteryVolThreshold1_x10_d": 35,
+      "BatteryVolThreshold2_x10_d": 37,
+      "BatteryVolThreshold3_x10_d": 37,
+      "BatteryVolThreshold_x10_d": 33,
+      "BatteryVoltage_x10": 40,
+      "ErrorBatteryAlarmState_d": 0,
+      "ErrorPowerSLowBattery": 0
+    },
+    "sTherS": {
+      "CoolingSetpoint_x100": 2450,
+      "CoolingSetpoint_x100_a": 2450,
+      "HeatingSetpoint_x100": 1900,
+      "HeatingSetpoint_x100_a": 1900,
+      "LocalTemperature_x100": 1900,
+      "MaxCoolSetpoint_x100": 2500,
+      "MaxHeatSetpoint_x100": 3100,
+      "MinCoolSetpoint_x100": 1600,
+      "MinHeatSetpoint_x100": 1700,
+      "RunningState": 0,
+      "SystemMode": 0,
+      "SystemMode_a": 0,
+      "TempCalibration_x10": 0
+    },
+    "sTherUIS": {
+      "LockKey": 0,
+      "TemperatureDisplayMode": 0
+    },
+    "sTimeH": {
+      "DailyModeSchedule1": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule2": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule3": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule4": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule5": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule6": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule7": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ModeScheduleEnable": 0,
+      "ModeScheduleStatus": 1,
+      "MonthlyModeSchedule": "040404040303030303040404",
+      "Schedule1": "0cffffff0430190006002450ffff0555170022002200ffff16001900ffff2000ffff21301700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule1_a": "0cffffff0430190006002450ffff0555170022002200ffff16001900ffff2000ffff21301700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule2": "0cffffff0430190006002450ffff0555170022002200ffff16001900ffff2000ffff21301700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule2_a": "0cffffff0430190006002450ffff0555170022002200ffff16001900ffff2000ffff21301700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule3": "0cffffff0430190006002450ffff0555170022002200ffff16001900ffff2000ffff21301700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule3_a": "0cffffff0430190006002450ffff0555170022002200ffff16001900ffff2000ffff21301700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule4": "0cffffff0430190006002450ffff0555170022002200ffff16001900ffff2000ffff21301700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule4_a": "0cffffff0430190006002450ffff0555170022002200ffff16001900ffff2000ffff21301700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule5": "0cffffff0430190006002450ffff0555170022002200ffff16001900ffff2000ffff21301700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule5_a": "0cffffff0430190006002450ffff0555170022002200ffff16001900ffff2000ffff21301700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule6": "0cffffff0430190006002450ffff0555170022002400ffff16001900ffff2000ffff21301700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule6_a": "0cffffff0430190006002450ffff0555170022002400ffff16001900ffff2000ffff21301700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule7": "0cffffff0430190006002450ffff0555170022002400ffff16001900ffff2000ffff21301700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule7_a": "0cffffff0430190006002450ffff0555170022002400ffff16001900ffff2000ffff21301700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "ScheduleType": 34,
+      "TimeHold": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "TimeHoldEnable": 0
+    },
+    "sZDO": {
+      "DeviceName": "{\"deviceName\":\"Salle de Jeu\",\"ShortID_d\":33347}",
+      "FirmwareVersion": "00000013",
+      "JoinConfigVersion_i": "250804",
+      "LeaveNetwork": 0,
+      "LeaveRequest_d": 0,
+      "MACAddress": "001e5e0902ca5383",
+      "ProtocalType_i": 2,
+      "ShortID_d": 33347
+    },
+    "sZDOInfo": {
+      "JoinConfigEnd": 1,
+      "OnlineState": 1,
+      "OnlineStatus_i": 1
+    },
+    "status": "success"
+  },
+  "001e5e0902ca5389/1": {
+    "DeviceL": {
+      "AttributeList": "00010010000300110033003400370005000700080019001c001d001a001f001b0021002b00300041000b0042",
+      "ClusterIDList_i": "00000001000300040020020102020204040204050b05fc04fc0afc0cfc0f0019fc11#",
+      "DeviceEndpointNum_i": 1,
+      "DeviceSubType": 769,
+      "DeviceType": 100,
+      "ModelIdentifier_i": "ALTHRSQ800WRF",
+      "UnquieID": "001e5e0902ca5389",
+      "getModelIdentifierFlag_i": 1
+    },
+    "model": "ALTHRSQ800WRF",
+    "name": "Cuisine",
+    "sAWSReg": {
+      "DailyTH": 500,
+      "DailyTHOver": 0
+    },
+    "sBasicS": {
+      "ApplicationVersion_d": 0,
+      "HardwareVersion": "1",
+      "ManufactureName": "Salus",
+      "ModelIdentifier": "ALTHRSQ800WRF",
+      "PowerSource": 3,
+      "StackVersion_d": 0
+    },
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 4,
+      "BindingList1": "47bec502095e1e000247bec502095e1e0001000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingList2": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 2,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "RemoveBindRequestResponse": 0,
+      "StartFBReqResp": 0
+    },
+    "sComm": {
+      "CoolingControlAlgorithm": 0,
+      "DeviceErrorCode": "0000000000000000",
+      "FrostSetpoint_x100": 450,
+      "HVACMaster": 1,
+      "HeatingControlAlgorithm": 0,
+      "HoldType": 0,
+      "HoldType_a": 0,
+      "HolidayActive": 0,
+      "HolidayCoolingSetpoint": 2000,
+      "HolidayFanMode": 5,
+      "HolidayHeatingSetpoint": 1950,
+      "HolidaySysMode": 4,
+      "HumidityDisplay": 1,
+      "KeyLockSetting": 0,
+      "Language": 4,
+      "ManualFanMode": 5,
+      "ManualSysMode": 0,
+      "MaxFrostSetpoint_x100": 1500,
+      "MinFrostSetpoint_x100": 500,
+      "OccupancySensorState": 0,
+      "OptimizeStart": 1,
+      "OptimizeStop": 0,
+      "PermanentCoolingSetpoint": 2000,
+      "PermanentHeatingSetpoint": 2100,
+      "PinLockSetting": 0,
+      "S1S2Input": 0,
+      "SleepMode": 0,
+      "TempDisplayResolution_x10": 5,
+      "TimeDateDisplay": 1,
+      "TimeFormat24Hour": 1,
+      "WeekDisplay": 1
+    },
+    "sDiadS": {
+      "LastMessageLQI_d": 240,
+      "LastMessageRSSI_d": -41,
+      "ReadAverageMACRetryPerAPS_d": 0
+    },
+    "sEndpt": {
+      "DeviceType": 769,
+      "Endpoint_i": 1
+    },
+    "sFanS": {
+      "FanMode": 5,
+      "FanMode_a": 5
+    },
+    "sGenSche": {
+      "UpdateGenScheStatus": 0
+    },
+    "sHumiS": {
+      "MaxMeasuredValue": 7539,
+      "MeasuredValue_x100": 6508,
+      "MinMeasuredValue": 0
+    },
+    "sOTA": {
+      "OTAStatus_d": 0
+    },
+    "sPowerS": {
+      "BatteryRemaining": 87,
+      "BatteryVolThreshold1_x10_d": 35,
+      "BatteryVolThreshold2_x10_d": 37,
+      "BatteryVolThreshold3_x10_d": 37,
+      "BatteryVolThreshold_x10_d": 33,
+      "BatteryVoltage_x10": 39,
+      "ErrorBatteryAlarmState_d": 0,
+      "ErrorPowerSLowBattery": 0
+    },
+    "sTherS": {
+      "CoolingSetpoint_x100": 2450,
+      "CoolingSetpoint_x100_a": 2450,
+      "HeatingSetpoint_x100": 1700,
+      "HeatingSetpoint_x100_a": 1700,
+      "LocalTemperature_x100": 1700,
+      "MaxCoolSetpoint_x100": 2500,
+      "MaxHeatSetpoint_x100": 3100,
+      "MinCoolSetpoint_x100": 1600,
+      "MinHeatSetpoint_x100": 1700,
+      "RunningState": 0,
+      "SystemMode": 0,
+      "SystemMode_a": 0,
+      "TempCalibration_x10": 0
+    },
+    "sTherUIS": {
+      "LockKey": 0,
+      "TemperatureDisplayMode": 0
+    },
+    "sTimeH": {
+      "DailyModeSchedule1": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule2": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule3": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule4": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule5": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule6": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule7": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ModeScheduleEnable": 0,
+      "ModeScheduleStatus": 1,
+      "MonthlyModeSchedule": "040404040303030303040404",
+      "Schedule1": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule1_a": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule2": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule2_a": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule3": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule3_a": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule4": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule4_a": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule5": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule5_a": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule6": "0cffffff0430190006002450ffff0555170022002400ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule6_a": "0cffffff0430190006002450ffff0555170022002400ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule7": "0cffffff0430190006002450ffff0555170022002400ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule7_a": "0cffffff0430190006002450ffff0555170022002400ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "ScheduleType": 34,
+      "TimeHold": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "TimeHoldEnable": 0
+    },
+    "sZDO": {
+      "DeviceName": "{\"deviceName\":\"Cuisine\",\"ShortID_d\":53605}",
+      "FirmwareVersion": "00000013",
+      "JoinConfigVersion_i": "250804",
+      "LeaveNetwork": 0,
+      "LeaveRequest_d": 0,
+      "MACAddress": "001e5e0902ca5389",
+      "ProtocalType_i": 2,
+      "ShortID_d": 53605
+    },
+    "sZDOInfo": {
+      "JoinConfigEnd": 1,
+      "OnlineState": 1,
+      "OnlineStatus_i": 1
+    },
+    "status": "success"
+  },
+  "001e5e0902ca53f3/1": {
+    "DeviceL": {
+      "AttributeList": "00010010000300110033003400370005000700080019001c001d001a001f001b0021002b00300041000b0042",
+      "ClusterIDList_i": "00000001000300040020020102020204040204050b05fc04fc0afc0cfc0f0019fc11#",
+      "DeviceEndpointNum_i": 1,
+      "DeviceSubType": 769,
+      "DeviceType": 100,
+      "ModelIdentifier_i": "ALTHRSQ800WRF",
+      "UnquieID": "001e5e0902ca53f3",
+      "getModelIdentifierFlag_i": 1
+    },
+    "model": "ALTHRSQ800WRF",
+    "name": "Chambre",
+    "sAWSReg": {
+      "DailyTH": 500,
+      "DailyTHOver": 0
+    },
+    "sBasicS": {
+      "ApplicationVersion_d": 0,
+      "HardwareVersion": "1",
+      "ManufactureName": "Salus",
+      "ModelIdentifier": "ALTHRSQ800WRF",
+      "PowerSource": 3,
+      "StackVersion_d": 0
+    },
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 4,
+      "BindingList1": "47bec502095e1e000747bec502095e1e0001000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingList2": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 2,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "RemoveBindRequestResponse": 0,
+      "StartFBReqResp": 0
+    },
+    "sComm": {
+      "CoolingControlAlgorithm": 0,
+      "DeviceErrorCode": "0000000000000000",
+      "FrostSetpoint_x100": 450,
+      "HVACMaster": 0,
+      "HeatingControlAlgorithm": 0,
+      "HoldType": 0,
+      "HoldType_a": 0,
+      "HolidayActive": 0,
+      "HolidayCoolingSetpoint": 2000,
+      "HolidayFanMode": 5,
+      "HolidayHeatingSetpoint": 1950,
+      "HolidaySysMode": 4,
+      "HumidityDisplay": 1,
+      "KeyLockSetting": 0,
+      "Language": 4,
+      "ManualFanMode": 5,
+      "ManualSysMode": 0,
+      "MaxFrostSetpoint_x100": 1500,
+      "MinFrostSetpoint_x100": 500,
+      "OptimizeStart": 0,
+      "OptimizeStop": 0,
+      "PermanentCoolingSetpoint": 2000,
+      "PermanentHeatingSetpoint": 2100,
+      "PinLockSetting": 0,
+      "SleepMode": 0,
+      "TempDisplayResolution_x10": 5,
+      "TimeDateDisplay": 1,
+      "TimeFormat24Hour": 1,
+      "WeekDisplay": 1
+    },
+    "sDiadS": {
+      "LastMessageLQI_d": 148,
+      "LastMessageRSSI_d": -60,
+      "ReadAverageMACRetryPerAPS_d": 0
+    },
+    "sEndpt": {
+      "DeviceType": 769,
+      "Endpoint_i": 1
+    },
+    "sFanS": {
+      "FanMode": 5,
+      "FanMode_a": 5
+    },
+    "sGenSche": {
+      "UpdateGenScheStatus": 0
+    },
+    "sHumiS": {
+      "MaxMeasuredValue": 7160,
+      "MeasuredValue_x100": 6185,
+      "MinMeasuredValue": 0
+    },
+    "sOTA": {
+      "OTAStatus_d": 0
+    },
+    "sPowerS": {
+      "BatteryRemaining": 90,
+      "BatteryVolThreshold1_x10_d": 35,
+      "BatteryVolThreshold2_x10_d": 37,
+      "BatteryVolThreshold3_x10_d": 37,
+      "BatteryVolThreshold_x10_d": 33,
+      "BatteryVoltage_x10": 39,
+      "ErrorBatteryAlarmState_d": 0,
+      "ErrorPowerSLowBattery": 0
+    },
+    "sTherS": {
+      "CoolingSetpoint_x100": 2450,
+      "CoolingSetpoint_x100_a": 2450,
+      "HeatingSetpoint_x100": 1900,
+      "HeatingSetpoint_x100_a": 1900,
+      "LocalTemperature_x100": 1800,
+      "MaxCoolSetpoint_x100": 2500,
+      "MaxHeatSetpoint_x100": 3100,
+      "MinCoolSetpoint_x100": 1600,
+      "MinHeatSetpoint_x100": 1700,
+      "RunningState": 0,
+      "SystemMode": 0,
+      "SystemMode_a": 0,
+      "TempCalibration_x10": 0
+    },
+    "sTherUIS": {
+      "LockKey": 0,
+      "TemperatureDisplayMode": 0
+    },
+    "sTimeH": {
+      "DailyModeSchedule1": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule2": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule3": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule4": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule5": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule6": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule7": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ModeScheduleEnable": 0,
+      "ModeScheduleStatus": 1,
+      "MonthlyModeSchedule": "040404040303030303040404",
+      "Schedule1": "0cffffff0430190006002450ffff0555170022002200ffff20001900ffff2000ffff22001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule1_a": "0cffffff0430190006002450ffff0555170022002200ffff20001900ffff2000ffff22001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule2": "0cffffff0430190006002450ffff0555170022002200ffff20001900ffff2000ffff22001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule2_a": "0cffffff0430190006002450ffff0555170022002200ffff20001900ffff2000ffff22001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule3": "0cffffff0430190006002450ffff0555170022002200ffff20001900ffff2000ffff22001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule3_a": "0cffffff0430190006002450ffff0555170022002200ffff20001900ffff2000ffff22001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule4": "0cffffff0430190006002450ffff0555170022002200ffff20001900ffff2000ffff22001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule4_a": "0cffffff0430190006002450ffff0555170022002200ffff20001900ffff2000ffff22001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule5": "0cffffff0430190006002450ffff0555170022002200ffff20001900ffff2000ffff22001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule5_a": "0cffffff0430190006002450ffff0555170022002200ffff20001900ffff2000ffff22001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule6": "0cffffff0430190006002450ffff0555170022002400ffff20001900ffff2000ffff22001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule6_a": "0cffffff0430190006002450ffff0555170022002400ffff20001900ffff2000ffff22001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule7": "0cffffff0430190006002450ffff0555170022002400ffff20001900ffff2000ffff22001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule7_a": "0cffffff0430190006002450ffff0555170022002400ffff20001900ffff2000ffff22001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "ScheduleType": 34,
+      "TimeHold": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "TimeHoldEnable": 0
+    },
+    "sZDO": {
+      "DeviceName": "{\"deviceName\":\"Chambre\",\"ShortID_d\":52222}",
+      "FirmwareVersion": "00000013",
+      "JoinConfigVersion_i": "250804",
+      "LeaveNetwork": 0,
+      "LeaveRequest_d": 0,
+      "MACAddress": "001e5e0902ca53f3",
+      "ProtocalType_i": 2,
+      "ShortID_d": 52222
+    },
+    "sZDOInfo": {
+      "JoinConfigEnd": 1,
+      "OnlineState": 1,
+      "OnlineStatus_i": 1
+    },
+    "status": "success"
+  },
+  "001e5e0902ca54db/1": {
+    "DeviceL": {
+      "AttributeList": "00010010000300110033003400370005000700080019001c001d001a001f001b0021002b00300041000b0042",
+      "ClusterIDList_i": "00000001000300040020020102020204040204050b05fc04fc0afc0cfc0f0019fc11#",
+      "DeviceEndpointNum_i": 1,
+      "DeviceSubType": 769,
+      "DeviceType": 100,
+      "ModelIdentifier_i": "ALTHRSQ800WRF",
+      "UnquieID": "001e5e0902ca54db",
+      "getModelIdentifierFlag_i": 1
+    },
+    "model": "ALTHRSQ800WRF",
+    "name": "Bureau",
+    "sAWSReg": {
+      "DailyTH": 500,
+      "DailyTHOver": 0
+    },
+    "sBasicS": {
+      "ApplicationVersion_d": 0,
+      "HardwareVersion": "1",
+      "ManufactureName": "Salus",
+      "ModelIdentifier": "ALTHRSQ800WRF",
+      "PowerSource": 3,
+      "StackVersion_d": 0
+    },
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 4,
+      "BindingList1": "47bec502095e1e0006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingList2": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 3,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "StartFBReqResp": 0
+    },
+    "sComm": {
+      "CoolingControlAlgorithm": 0,
+      "DeviceErrorCode": "0000000000000000",
+      "FrostSetpoint_x100": 450,
+      "HVACMaster": 0,
+      "HeatingControlAlgorithm": 0,
+      "HoldType": 0,
+      "HoldType_a": 0,
+      "HolidayActive": 0,
+      "HolidayCoolingSetpoint": 2000,
+      "HolidayFanMode": 5,
+      "HolidayHeatingSetpoint": 1950,
+      "HolidaySysMode": 4,
+      "HumidityDisplay": 1,
+      "KeyLockSetting": 0,
+      "Language": 4,
+      "ManualFanMode": 5,
+      "ManualSysMode": 0,
+      "MaxFrostSetpoint_x100": 1500,
+      "MinFrostSetpoint_x100": 500,
+      "OptimizeStart": 0,
+      "OptimizeStop": 0,
+      "PermanentCoolingSetpoint": 2000,
+      "PermanentHeatingSetpoint": 2100,
+      "PinLockSetting": 0,
+      "SleepMode": 0,
+      "TempDisplayResolution_x10": 5,
+      "TimeDateDisplay": 1,
+      "TimeFormat24Hour": 1,
+      "WeekDisplay": 1
+    },
+    "sDiadS": {
+      "LastMessageLQI_d": 132,
+      "LastMessageRSSI_d": -57,
+      "ReadAverageMACRetryPerAPS_d": 0
+    },
+    "sEndpt": {
+      "DeviceType": 769,
+      "Endpoint_i": 1
+    },
+    "sFanS": {
+      "FanMode": 5,
+      "FanMode_a": 5
+    },
+    "sGenSche": {
+      "UpdateGenScheStatus": 0
+    },
+    "sHumiS": {
+      "MaxMeasuredValue": 6829,
+      "MeasuredValue_x100": 5900,
+      "MinMeasuredValue": 0
+    },
+    "sOTA": {
+      "OTAStatus_d": 0
+    },
+    "sPowerS": {
+      "BatteryRemaining": 85,
+      "BatteryVolThreshold1_x10_d": 35,
+      "BatteryVolThreshold2_x10_d": 37,
+      "BatteryVolThreshold3_x10_d": 37,
+      "BatteryVolThreshold_x10_d": 33,
+      "BatteryVoltage_x10": 39,
+      "ErrorBatteryAlarmState_d": 0,
+      "ErrorPowerSLowBattery": 0
+    },
+    "sTherS": {
+      "CoolingSetpoint_x100": 2450,
+      "CoolingSetpoint_x100_a": 2450,
+      "HeatingSetpoint_x100": 1900,
+      "HeatingSetpoint_x100_a": 1900,
+      "LocalTemperature_x100": 1900,
+      "MaxCoolSetpoint_x100": 2500,
+      "MaxHeatSetpoint_x100": 3100,
+      "MinCoolSetpoint_x100": 1600,
+      "MinHeatSetpoint_x100": 1700,
+      "RunningState": 0,
+      "SystemMode": 0,
+      "SystemMode_a": 0,
+      "TempCalibration_x10": 0
+    },
+    "sTherUIS": {
+      "LockKey": 0,
+      "TemperatureDisplayMode": 0
+    },
+    "sTimeH": {
+      "DailyModeSchedule1": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule2": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule3": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule4": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule5": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule6": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule7": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ModeScheduleEnable": 0,
+      "ModeScheduleStatus": 1,
+      "MonthlyModeSchedule": "040404040303030303040404",
+      "Schedule1": "0cffffff0430190006002450ffff0600180022002200ffff16451900ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule1_a": "0cffffff0430190006002450ffff0600180022002200ffff16451900ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule2": "0cffffff0430190006002450ffff0600180022002200ffff16451900ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule2_a": "0cffffff0430190006002450ffff0600180022002200ffff16451900ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule3": "0cffffff0430190006002450ffff0600180022002200ffff16451900ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule3_a": "0cffffff0430190006002450ffff0600180022002200ffff16451900ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule4": "0cffffff0430190006002450ffff0600180022002200ffff16451900ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule4_a": "0cffffff0430190006002450ffff0600180022002200ffff16451900ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule5": "0cffffff0430190006002450ffff0600180022002200ffff16451900ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule5_a": "0cffffff0430190006002450ffff0600180022002200ffff16451900ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule6": "0cffffff0430190006002450ffff0600175022002400ffff16451900ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule6_a": "0cffffff0430190006002450ffff0600175022002400ffff16451900ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule7": "0cffffff0430190006002450ffff0600175022002400ffff16451900ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule7_a": "0cffffff0430190006002450ffff0600175022002400ffff16451900ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "ScheduleType": 34,
+      "TimeHold": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "TimeHoldEnable": 0
+    },
+    "sZDO": {
+      "DeviceName": "{\"deviceName\":\"Bureau\",\"ShortID_d\":22430}",
+      "FirmwareVersion": "00000013",
+      "JoinConfigVersion_i": "250804",
+      "LeaveNetwork": 0,
+      "LeaveRequest_d": 0,
+      "MACAddress": "001e5e0902ca54db",
+      "ProtocalType_i": 2,
+      "ShortID_d": 22430
+    },
+    "sZDOInfo": {
+      "JoinConfigEnd": 1,
+      "OnlineState": 1,
+      "OnlineStatus_i": 1
+    },
+    "status": "success"
+  },
+  "001e5e0902ca5721/1": {
+    "DeviceL": {
+      "AttributeList": "00010010000300110033003400370005000700080019001c001d001a001f001b0021002b00300041000b0042",
+      "ClusterIDList_i": "00000001000300040020020102020204040204050b05fc04fc0afc0cfc0f0019fc11#",
+      "DeviceEndpointNum_i": 1,
+      "DeviceSubType": 769,
+      "DeviceType": 100,
+      "ModelIdentifier_i": "ALTHRSQ800WRF",
+      "UnquieID": "001e5e0902ca5721",
+      "getModelIdentifierFlag_i": 1
+    },
+    "model": "ALTHRSQ800WRF",
+    "name": "Chambre d'ami",
+    "sAWSReg": {
+      "DailyTH": 500,
+      "DailyTHOver": 0
+    },
+    "sBasicS": {
+      "ApplicationVersion_d": 0,
+      "HardwareVersion": "1",
+      "ManufactureName": "Salus",
+      "ModelIdentifier": "ALTHRSQ800WRF",
+      "PowerSource": 3,
+      "StackVersion_d": 0
+    },
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 4,
+      "BindingList1": "47bec502095e1e0005000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingList2": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 3,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "StartFBReqResp": 0
+    },
+    "sComm": {
+      "CoolingControlAlgorithm": 0,
+      "DeviceErrorCode": "0000000000000000",
+      "FrostSetpoint_x100": 450,
+      "HVACMaster": 0,
+      "HeatingControlAlgorithm": 0,
+      "HoldType": 0,
+      "HoldType_a": 0,
+      "HolidayActive": 0,
+      "HolidayCoolingSetpoint": 2000,
+      "HolidayFanMode": 5,
+      "HolidayHeatingSetpoint": 1950,
+      "HolidaySysMode": 4,
+      "HumidityDisplay": 1,
+      "KeyLockSetting": 0,
+      "Language": 0,
+      "ManualFanMode": 5,
+      "ManualSysMode": 0,
+      "MaxFrostSetpoint_x100": 1500,
+      "MinFrostSetpoint_x100": 500,
+      "OccupancySensorState": 0,
+      "OptimizeStart": 0,
+      "OptimizeStop": 0,
+      "PermanentCoolingSetpoint": 2000,
+      "PermanentHeatingSetpoint": 2100,
+      "PinLockSetting": 0,
+      "S1S2Input": 0,
+      "SleepMode": 0,
+      "TempDisplayResolution_x10": 5,
+      "TimeDateDisplay": 1,
+      "TimeFormat24Hour": 1,
+      "WeekDisplay": 1
+    },
+    "sDiadS": {
+      "LastMessageLQI_d": 168,
+      "LastMessageRSSI_d": -68,
+      "ReadAverageMACRetryPerAPS_d": 0
+    },
+    "sEndpt": {
+      "DeviceType": 769,
+      "Endpoint_i": 1
+    },
+    "sFanS": {
+      "FanMode": 5,
+      "FanMode_a": 5
+    },
+    "sGenSche": {
+      "UpdateGenScheStatus": 0
+    },
+    "sHumiS": {
+      "MaxMeasuredValue": 6910,
+      "MeasuredValue_x100": 5949,
+      "MinMeasuredValue": 0
+    },
+    "sOTA": {
+      "OTAStatus_d": 0
+    },
+    "sPowerS": {
+      "BatteryRemaining": 91,
+      "BatteryVolThreshold1_x10_d": 35,
+      "BatteryVolThreshold2_x10_d": 37,
+      "BatteryVolThreshold3_x10_d": 37,
+      "BatteryVolThreshold_x10_d": 33,
+      "BatteryVoltage_x10": 40,
+      "ErrorBatteryAlarmState_d": 0,
+      "ErrorPowerSLowBattery": 0
+    },
+    "sTherS": {
+      "CoolingSetpoint_x100": 2450,
+      "CoolingSetpoint_x100_a": 2450,
+      "HeatingSetpoint_x100": 1700,
+      "HeatingSetpoint_x100_a": 1700,
+      "LocalTemperature_x100": 1800,
+      "MaxCoolSetpoint_x100": 2500,
+      "MaxHeatSetpoint_x100": 3100,
+      "MinCoolSetpoint_x100": 1600,
+      "MinHeatSetpoint_x100": 1700,
+      "RunningState": 0,
+      "SystemMode": 0,
+      "SystemMode_a": 0,
+      "TempCalibration_x10": 0
+    },
+    "sTherUIS": {
+      "LockKey": 0,
+      "TemperatureDisplayMode": 0
+    },
+    "sTimeH": {
+      "DailyModeSchedule1": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule2": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule3": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule4": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule5": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule6": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule7": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ModeScheduleEnable": 0,
+      "ModeScheduleStatus": 1,
+      "MonthlyModeSchedule": "040404040303030303040404",
+      "Schedule1": "0cffffff0430190006002450ffff0555170022002200ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule1_a": "0cffffff0430190006002450ffff0555170022002200ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule2": "0cffffff0430190006002450ffff0555170022002200ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule2_a": "0cffffff0430190006002450ffff0555170022002200ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule3": "0cffffff0430190006002450ffff0555170022002200ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule3_a": "0cffffff0430190006002450ffff0555170022002200ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule4": "0cffffff0430190006002450ffff0555170022002200ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule4_a": "0cffffff0430190006002450ffff0555170022002200ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule5": "0cffffff0430190006002450ffff0555170022002200ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule5_a": "0cffffff0430190006002450ffff0555170022002200ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule6": "0cffffff0430190006002450ffff0555170022002400ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule6_a": "0cffffff0430190006002450ffff0555170022002400ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule7": "0cffffff0430190006002450ffff0555170022002400ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule7_a": "0cffffff0430190006002450ffff0555170022002400ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "ScheduleType": 34,
+      "TimeHold": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "TimeHoldEnable": 0
+    },
+    "sZDO": {
+      "DeviceName": "{\"deviceName\":\"Chambre d'ami\",\"ShortID_d\":9747}",
+      "FirmwareVersion": "00000013",
+      "JoinConfigVersion_i": "250804",
+      "LeaveNetwork": 0,
+      "LeaveRequest_d": 0,
+      "MACAddress": "001e5e0902ca5721",
+      "ProtocalType_i": 2,
+      "ShortID_d": 9747
+    },
+    "sZDOInfo": {
+      "JoinConfigEnd": 1,
+      "OnlineState": 1,
+      "OnlineStatus_i": 1
+    },
+    "status": "success"
+  },
+  "001e5e0902ca5793/1": {
+    "DeviceL": {
+      "AttributeList": "00010010000300110033003400370005000700080019001c001d001a001f001b0021002b00300041000b0042",
+      "ClusterIDList_i": "00000001000300040020020102020204040204050b05fc04fc0afc0cfc0f0019fc11#",
+      "DeviceEndpointNum_i": 1,
+      "DeviceSubType": 769,
+      "DeviceType": 100,
+      "ModelIdentifier_i": "ALTHRSQ800WRF",
+      "UnquieID": "001e5e0902ca5793",
+      "getModelIdentifierFlag_i": 1
+    },
+    "model": "ALTHRSQ800WRF",
+    "name": "Salon",
+    "sAWSReg": {
+      "DailyTH": 500,
+      "DailyTHOver": 0
+    },
+    "sBasicS": {
+      "ApplicationVersion_d": 0,
+      "HardwareVersion": "1",
+      "ManufactureName": "Salus",
+      "ModelIdentifier": "ALTHRSQ800WRF",
+      "PowerSource": 3,
+      "StackVersion_d": 0
+    },
+    "sBindS": {
+      "AllowUnBindCommunication": 0,
+      "BindingCapacity": 4,
+      "BindingList1": "47bec502095e1e000347bec502095e1e0001000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingList2": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "BindingRemaining": 2,
+      "ErrorLossLinkStatus": 0,
+      "LossLinkTimeout": 42,
+      "RemoveBindRequestResponse": 0,
+      "StartFBReqResp": 0
+    },
+    "sComm": {
+      "CoolingControlAlgorithm": 0,
+      "DeviceErrorCode": "0000000000000000",
+      "FrostSetpoint_x100": 450,
+      "HVACMaster": 0,
+      "HeatingControlAlgorithm": 0,
+      "HoldType": 0,
+      "HoldType_a": 0,
+      "HolidayActive": 0,
+      "HolidayCoolingSetpoint": 2000,
+      "HolidayFanMode": 5,
+      "HolidayHeatingSetpoint": 1950,
+      "HolidaySysMode": 4,
+      "HumidityDisplay": 1,
+      "KeyLockSetting": 0,
+      "Language": 4,
+      "ManualFanMode": 5,
+      "ManualSysMode": 0,
+      "MaxFrostSetpoint_x100": 1500,
+      "MinFrostSetpoint_x100": 500,
+      "OccupancySensorState": 0,
+      "OptimizeStart": 1,
+      "OptimizeStop": 0,
+      "PermanentCoolingSetpoint": 2300,
+      "PermanentHeatingSetpoint": 2100,
+      "PinLockSetting": 0,
+      "S1S2Input": 0,
+      "SleepMode": 0,
+      "TempDisplayResolution_x10": 5,
+      "TimeDateDisplay": 1,
+      "TimeFormat24Hour": 1,
+      "WeekDisplay": 1
+    },
+    "sDiadS": {
+      "LastMessageLQI_d": 236,
+      "LastMessageRSSI_d": -37,
+      "ReadAverageMACRetryPerAPS_d": 0
+    },
+    "sEndpt": {
+      "DeviceType": 769,
+      "Endpoint_i": 1
+    },
+    "sFanS": {
+      "FanMode": 5,
+      "FanMode_a": 5
+    },
+    "sGenSche": {
+      "UpdateGenScheStatus": 0
+    },
+    "sHumiS": {
+      "MaxMeasuredValue": 7627,
+      "MeasuredValue_x100": 6310,
+      "MinMeasuredValue": 0
+    },
+    "sOTA": {
+      "OTAStatus_d": 0
+    },
+    "sPowerS": {
+      "BatteryRemaining": 91,
+      "BatteryVolThreshold1_x10_d": 35,
+      "BatteryVolThreshold2_x10_d": 37,
+      "BatteryVolThreshold3_x10_d": 37,
+      "BatteryVolThreshold_x10_d": 33,
+      "BatteryVoltage_x10": 40,
+      "ErrorBatteryAlarmState_d": 0,
+      "ErrorPowerSLowBattery": 0
+    },
+    "sTherS": {
+      "CoolingSetpoint_x100": 2450,
+      "CoolingSetpoint_x100_a": 2450,
+      "HeatingSetpoint_x100": 1700,
+      "HeatingSetpoint_x100_a": 1700,
+      "LocalTemperature_x100": 1700,
+      "MaxCoolSetpoint_x100": 2500,
+      "MaxHeatSetpoint_x100": 3100,
+      "MinCoolSetpoint_x100": 1600,
+      "MinHeatSetpoint_x100": 1700,
+      "RunningState": 0,
+      "SystemMode": 0,
+      "SystemMode_a": 0,
+      "TempCalibration_x10": 0
+    },
+    "sTherUIS": {
+      "LockKey": 0,
+      "TemperatureDisplayMode": 0
+    },
+    "sTimeH": {
+      "DailyModeSchedule1": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule2": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule3": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule4": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule5": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule6": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "DailyModeSchedule7": "030004ffffffff055500ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "ModeScheduleEnable": 0,
+      "ModeScheduleStatus": 1,
+      "MonthlyModeSchedule": "040404040303030303040404",
+      "Schedule1": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule1_a": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule2": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule2_a": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule3": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule3_a": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule4": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule4_a": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule5": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule5_a": "0cffffff0430190006002450ffff0555170022002200ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule6": "0cffffff0430190006002450ffff0555170022002400ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule6_a": "0cffffff0430190006002450ffff0555170022002400ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule7": "0cffffff0430190006002450ffff0555170022002400ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "Schedule7_a": "0cffffff0430190006002450ffff0555170022002400ffff17301700ffff2000ffff23001700ffff2000ffffffff2000ffff2000ffffffff2000ffff2000ffff",
+      "ScheduleType": 34,
+      "TimeHold": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "TimeHoldEnable": 0
+    },
+    "sZDO": {
+      "DeviceName": "{\"deviceName\":\"Salon\",\"ShortID_d\":574}",
+      "FirmwareVersion": "00000013",
+      "JoinConfigVersion_i": "250804",
+      "LeaveNetwork": 0,
+      "LeaveRequest_d": 0,
+      "MACAddress": "001e5e0902ca5793",
+      "ProtocalType_i": 2,
+      "ShortID_d": 574
+    },
+    "sZDOInfo": {
+      "JoinConfigEnd": 1,
+      "OnlineState": 1,
+      "OnlineStatus_i": 1
+    },
+    "status": "success"
+  }
+}

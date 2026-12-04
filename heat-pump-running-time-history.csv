@@ -1,0 +1,9 @@
+time,entity_id,state,event_type,name,message,source,context_id,context_user_id,context_event_type,context_domain,context_service,context_entity_id,context_state,context_source
+2026-12-04T15:58:32.006Z,sensor.annexe_salus_it600_gateway_7,15010101,,,,,,,,,,,,
+2026-12-03T21:52:52.982Z,sensor.annexe_salus_it600_gateway_7,15020101,,,,,,,,,,,,
+2026-12-03T03:47:36.994Z,sensor.annexe_salus_it600_gateway_7,15030101,,,,,,,,,,,,
+2026-12-03T03:04:35.971Z,sensor.annexe_salus_it600_gateway_7,15030100,,,,,,,,,,,,
+2026-12-03T03:03:49.477Z,sensor.annexe_salus_it600_gateway_7,unavailable,,,,,,,,,,,,
+2026-12-03T03:02:32.312Z,sensor.annexe_salus_it600_gateway_7,15030100,,,,,,,,,,,,
+2026-12-03T03:02:03.475Z,sensor.annexe_salus_it600_gateway_7,unavailable,,,,,,,,,,,,
+2026-12-02T09:41:51.976Z,sensor.annexe_salus_it600_gateway_7,15030100,,,,,,,,,,,,
