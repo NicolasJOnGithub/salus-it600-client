@@ -7,7 +7,6 @@ from unittest.mock import AsyncMock
 
 from salus_it600.exceptions import IT600ValidationError
 from salus_it600.gateway import IT600Gateway
-
 from salus_it600.parsers.control_box import parse_control_box_zone_sensor_devices
 
 ZONE = {

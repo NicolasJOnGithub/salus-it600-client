@@ -1,11 +1,11 @@
 """Salus iT600 gateway API."""
 
 import asyncio
-from datetime import datetime
 import json
 import logging
 import math
 from collections.abc import Callable, Mapping, Sequence
+from datetime import datetime
 from typing import Any, Self, TypeVar
 
 import aiohttp
@@ -34,7 +34,6 @@ from .const import (
     HVAC_MODE_OFF,
     PRESET_AWAY,
     PRESET_ECO,
-    PRESET_FOLLOW_SCHEDULE,
     PRESET_OFF,
     PRESET_PERMANENT_HOLD,
     PRESET_SCHEDULE_OVERRIDE,
@@ -46,8 +45,8 @@ from .const import (
 )
 from .device_models import (
     MODEL_MINI_TRV,
-    is_binary_sensor_summary,
     is_alth_thermostat_model,
+    is_binary_sensor_summary,
     is_fan_coil_model,
     is_sq610_model,
     is_trv_model,
@@ -76,14 +75,14 @@ from .parsers import (
     device_short_id,
     is_control_box_summary,
     is_control_box_zone_summary,
-    parse_control_box_sensor_devices,
-    parse_control_box_zone_sensor_devices,
     parse_binary_diagnostic_devices,
     parse_binary_relay_sensor_devices,
     parse_binary_sensor_device,
     parse_climate_binary_sensor_devices,
     parse_climate_device,
     parse_climate_sensor_devices,
+    parse_control_box_sensor_devices,
+    parse_control_box_zone_sensor_devices,
     parse_cover_device,
     parse_meter_sensor_devices,
     parse_sensor_devices,

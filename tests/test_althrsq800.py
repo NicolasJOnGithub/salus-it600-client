@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import copy
-from datetime import datetime
 import unittest
+from datetime import datetime
 from unittest.mock import AsyncMock
 
 from salus_it600.exceptions import IT600ValidationError
 from salus_it600.gateway import IT600Gateway
 from salus_it600.parsers import parse_climate_device
-from salus_it600.parsers.climate import parse_climate_binary_sensor_devices, parse_climate_sensor_devices
+from salus_it600.parsers.climate import (
+    parse_climate_binary_sensor_devices,
+    parse_climate_sensor_devices,
+)
 
 CUISINE = {
     "data": {"DeviceType": 100, "Endpoint": 1, "UniID": "001e5e0902ca5389"},

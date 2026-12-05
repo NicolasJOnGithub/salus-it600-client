@@ -23,9 +23,9 @@ from ..const import (
     FAN_MODE_OFF,
     HVAC_MODE_AUTO,
     HVAC_MODE_COOL,
-    HVAC_MODE_HEAT,
     HVAC_MODE_DRY,
     HVAC_MODE_FAN_ONLY,
+    HVAC_MODE_HEAT,
     HVAC_MODE_OFF,
     PRESET_AWAY,
     PRESET_ECO,
@@ -563,6 +563,7 @@ def _parse_fan_coil_climate_device(
     diagnostic_payload = _climate_diagnostic_payload(device_status, ther, scomm)
 
     humidity = device_status.get("sHumiS")
+    holiday_start, holiday_end = _alth_holiday_window(device_status) if is_alth else (None, None)
     return ClimateDevice(
         **_climate_common_args(device_status, unique_id),
         current_humidity=(
@@ -625,22 +626,23 @@ def _parse_fan_coil_climate_device(
         schedule_enabled=_alth_mode_schedule_enabled(device_status, scomm) if is_alth else None,
         hvac_master=is_alth and _payload_int(scomm.get("HVACMaster")) == 1,
         optimum_start=_payload_flag(scomm.get("OptimizeStart")) if is_alth else None,
-        **(_alth_holiday_window(device_status) if is_alth else {}),
+        holiday_start=holiday_start,
+        holiday_end=holiday_end,
     )
 
 
-def _alth_holiday_window(device_status: dict[str, Any]) -> dict[str, datetime]:
-    """Return holiday_start / holiday_end decoded from sTimeH.TimeHold, empty when no holiday is set.
+def _alth_holiday_window(device_status: dict[str, Any]) -> tuple[datetime | None, datetime | None]:
+    """Return the holiday start and end decoded from sTimeH.TimeHold, (None, None) when no holiday is set.
 
     TimeHold is an 8-character header followed by 14-character YYYYMMDDhhmmss slots ("f" when empty):
     the first filled slot is the start, the last one the end.
     """
     time_h = device_status.get("sTimeH")
     if not isinstance(time_h, dict) or _payload_int(time_h.get("TimeHoldEnable")) != 1:
-        return {}
+        return None, None
     raw = time_h.get("TimeHold")
     if not isinstance(raw, str):
-        return {}
+        return None, None
     dates = []
     for index in range(8, len(raw) - 13, 14):
         try:
@@ -648,8 +650,8 @@ def _alth_holiday_window(device_status: dict[str, Any]) -> dict[str, datetime]:
         except ValueError:
             continue
     if len(dates) < 2:
-        return {}
-    return {"holiday_start": dates[0], "holiday_end": dates[-1]}
+        return None, None
+    return dates[0], dates[-1]
 
 
 def _payload_flag(value: Any) -> bool | None:
