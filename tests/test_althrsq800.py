@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+from datetime import datetime
 import unittest
 from unittest.mock import AsyncMock
 
@@ -106,6 +107,36 @@ class AlthHumidityAndBatteryTest(unittest.TestCase):
         self.assertIsNone(_device().optimum_start)
 
 
+HOLIDAY_TIME_HOLD = "08ffffff20261205163100ffffffffffffff20261205164000" + "f" * 70
+
+
+def _holiday_payload() -> dict:
+    payload = copy.deepcopy(CUISINE)
+    payload["sComm"].update(HoldType=3, HolidaySysMode=0, HolidayHeatingSetpoint=1900)
+    payload["sTimeH"] = {"TimeHoldEnable": 1, "TimeHold": HOLIDAY_TIME_HOLD}
+    return payload
+
+
+class AlthHolidayParsingTest(unittest.TestCase):
+    def test_holiday_is_the_away_preset_with_its_dates(self) -> None:
+        device = parse_climate_device(_holiday_payload())
+        self.assertEqual(device.preset_mode, "Away")
+        self.assertIn("Away", device.preset_modes)
+        self.assertEqual(device.holiday_start, datetime(2026, 12, 5, 16, 31))
+        self.assertEqual(device.holiday_end, datetime(2026, 12, 5, 16, 40))
+
+    def test_no_holiday(self) -> None:
+        device = _device()
+        self.assertEqual(device.preset_mode, "Follow Schedule")
+        self.assertNotIn("Away", device.preset_modes)
+        self.assertIsNone(device.holiday_end)
+
+    def test_disabled_time_hold_has_no_dates(self) -> None:
+        payload = _holiday_payload()
+        payload["sTimeH"]["TimeHoldEnable"] = 0
+        self.assertIsNone(parse_climate_device(payload).holiday_start)
+
+
 class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
     async def _gateway(self, device) -> tuple[IT600Gateway, AsyncMock]:
         gateway = IT600Gateway(host="1.2.3.4", euid="001E5E0D32906128")
@@ -182,6 +213,71 @@ class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
         gateway, request = await self._gateway(device)
         with self.assertRaises(IT600ValidationError):
             await gateway.set_climate_optimum_start(device.unique_id, True)
+        request.assert_not_called()
+
+    async def test_holiday_writes_what_the_app_sets(self) -> None:
+        device = _device()
+        gateway, request = await self._gateway(device)
+        await gateway.set_climate_holiday(
+            device.unique_id,
+            datetime(2026, 12, 5, 16, 40),
+            start=datetime(2026, 12, 5, 16, 31),
+            hvac_mode="off",
+            temperature=19,
+        )
+        self.assertEqual(
+            self._writes(request),
+            [
+                {"sComm": {"SetHolidaySysMode": 0}},
+                {"sComm": {"SetHolidayHeatingSetpoint": 1900}},
+                {"sTimeH": {"SetTimeHold": HOLIDAY_TIME_HOLD}},
+                {"sTimeH": {"SetTimeHoldEnable": 1}},
+                {"sComm": {"SetHoldType": 3}},
+            ],
+        )
+
+    async def test_holiday_cool_temperature_goes_to_the_cooling_setpoint(self) -> None:
+        device = _device()
+        gateway, request = await self._gateway(device)
+        await gateway.set_climate_holiday(
+            device.unique_id, datetime(2099, 1, 1), hvac_mode="cool", temperature=26.5
+        )
+        self.assertEqual(
+            self._writes(request)[:2],
+            [{"sComm": {"SetHolidaySysMode": 3}}, {"sComm": {"SetHolidayCoolingSetpoint": 2650}}],
+        )
+
+    async def test_holiday_rejects_bad_input(self) -> None:
+        device = _device()
+        gateway, request = await self._gateway(device)
+        with self.assertRaises(IT600ValidationError):
+            await gateway.set_climate_holiday(device.unique_id, datetime(2000, 1, 1))
+        with self.assertRaises(IT600ValidationError):
+            await gateway.set_climate_holiday(device.unique_id, datetime(2099, 1, 1), hvac_mode="dry")
+        request.assert_not_called()
+
+    async def test_cancel_holiday(self) -> None:
+        device = parse_climate_device(_holiday_payload())
+        gateway, request = await self._gateway(device)
+        await gateway.cancel_climate_holiday(device.unique_id)
+        self.assertEqual(
+            self._writes(request),
+            [{"sTimeH": {"SetTimeHoldEnable": 0}}, {"sComm": {"SetHoldType": 0}}],
+        )
+
+    async def test_follow_schedule_during_a_holiday_clears_it(self) -> None:
+        device = parse_climate_device(_holiday_payload())
+        gateway, request = await self._gateway(device)
+        await gateway.set_climate_device_preset(device.unique_id, "Follow Schedule")
+        self.assertEqual(
+            self._writes(request),
+            [{"sTimeH": {"SetTimeHoldEnable": 0}}, {"sComm": {"SetHoldType": 0}}],
+        )
+
+    async def test_away_preset_alone_does_nothing(self) -> None:
+        device = parse_climate_device(_holiday_payload())
+        gateway, request = await self._gateway(device)
+        await gateway.set_climate_device_preset(device.unique_id, "Away")
         request.assert_not_called()
 
     async def test_rejects_a_zone_without_mode_schedule(self) -> None:

@@ -64,6 +64,8 @@ class HoldType(IntEnum):
     FOLLOW_SCHEDULE = 0
     TEMPORARY_HOLD = 1
     PERMANENT_HOLD = 2
+    # Altech ALTHRSQ800: holiday, with the dates in sTimeH.TimeHold.
+    HOLIDAY = 3
     AWAY = 6
     STANDBY = 7
     ECO = 10

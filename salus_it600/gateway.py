@@ -1,6 +1,7 @@
 """Salus iT600 gateway API."""
 
 import asyncio
+from datetime import datetime
 import json
 import logging
 import math
@@ -158,6 +159,14 @@ _ALTH_HVAC_MODES = {
     HVAC_MODE_FAN_ONLY: SystemMode.FAN_ONLY,
     HVAC_MODE_DRY: SystemMode.DRY,
 }
+
+
+def _alth_time_hold(start: datetime, end: datetime) -> str:
+    """Encode an Altech TimeHold: header, start slot, empty slot, end slot, then empty slots (120 characters)."""
+    empty = "f" * 14
+    return "08ffffff" + start.strftime("%Y%m%d%H%M%S") + empty + end.strftime("%Y%m%d%H%M%S") + empty * 5
+
+
 _SQ610_HVAC_MODES = {
     HVAC_MODE_HEAT: SystemMode.HEAT,
     HVAC_MODE_COOL: SystemMode.COOL,
@@ -1592,6 +1601,14 @@ class IT600Gateway:
             await self._set_alth_system_mode(device, 0)
             return
 
+        if is_alth_thermostat_model(device.model) and preset == PRESET_AWAY:
+            # Away is the Altech holiday: it needs an end date, see set_climate_holiday.
+            return
+
+        if is_alth_thermostat_model(device.model) and device.holiday_end is not None:
+            # Leaving a holiday through another preset clears its dates too.
+            await self._write_device(device, {"sTimeH": {"SetTimeHoldEnable": 0}})
+
         if is_fan_coil_model(device.model):
             hold_value = _FAN_COIL_PRESET_HOLD_TYPES.get(
                 preset,
@@ -1743,6 +1760,54 @@ class IT600Gateway:
             )
 
         await self._write_device(device, {"sTimeH": {"SetModeScheduleEnable": int(enabled)}})
+
+    async def set_climate_holiday(
+        self,
+        device_id: str,
+        end: datetime,
+        *,
+        hvac_mode: str | None = None,
+        temperature: float | None = None,
+        start: datetime | None = None,
+    ) -> None:
+        """Start a holiday on an Altech thermostat, now (or at ``start``) until ``end``.
+
+        Dates are naive, in the gateway's local time. ``hvac_mode`` (off, heat or cool) and
+        ``temperature`` change the holiday settings the thermostat applies during the holiday;
+        the temperature goes to the heating setpoint, or to the cooling one in cool mode.
+        Writes the same fields the Altech app sets once a holiday is in effect.
+        """
+
+        device = self._require_device(device_id, self._climate_devices, "climate")
+        if not is_alth_thermostat_model(device.model):
+            raise IT600ValidationError(f"Climate device {device_id} does not support holidays")
+        start = start or datetime.now().replace(microsecond=0)
+        if end <= start:
+            raise IT600ValidationError("The holiday must end after it starts")
+        if hvac_mode is not None and hvac_mode not in (HVAC_MODE_OFF, HVAC_MODE_HEAT, HVAC_MODE_COOL):
+            raise IT600ValidationError(f"Unsupported holiday mode: {hvac_mode}")
+
+        settings: dict[str, int] = {}
+        if hvac_mode is not None:
+            settings["SetHolidaySysMode"] = 0 if hvac_mode == HVAC_MODE_OFF else int(_ALTH_HVAC_MODES[hvac_mode])
+        if temperature is not None:
+            field = "SetHolidayCoolingSetpoint" if hvac_mode == HVAC_MODE_COOL else "SetHolidayHeatingSetpoint"
+            settings[field] = round(temperature * 100)
+        for field, value in settings.items():
+            await self._write_device(device, {"sComm": {field: value}})
+
+        await self._write_device(device, {"sTimeH": {"SetTimeHold": _alth_time_hold(start, end)}})
+        await self._write_device(device, {"sTimeH": {"SetTimeHoldEnable": 1}})
+        await self._write_device(device, {"sComm": {"SetHoldType": int(HoldType.HOLIDAY)}})
+
+    async def cancel_climate_holiday(self, device_id: str) -> None:
+        """End the holiday of an Altech thermostat: back to its schedule."""
+
+        device = self._require_device(device_id, self._climate_devices, "climate")
+        if not is_alth_thermostat_model(device.model):
+            raise IT600ValidationError(f"Climate device {device_id} does not support holidays")
+        await self._write_device(device, {"sTimeH": {"SetTimeHoldEnable": 0}})
+        await self._write_device(device, {"sComm": {"SetHoldType": int(HoldType.FOLLOW_SCHEDULE)}})
 
     async def set_climate_optimum_start(self, device_id: str, enabled: bool) -> None:
         """Enable or disable optimum start on an Altech thermostat."""

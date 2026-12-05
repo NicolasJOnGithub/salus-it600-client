@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Literal, NamedTuple
 
 from .const import HVAC_MODE_COOL, HVAC_MODE_HEAT, HoldType, RunningState, SystemMode
@@ -369,6 +370,9 @@ class ClimateDevice:
     hvac_master: bool = False
     # Altech only: sComm.OptimizeStart, start early to reach the setpoint on time. None when not supported.
     optimum_start: bool | None = None
+    # Altech only, while a holiday is set: its start and end, gateway local time (sTimeH.TimeHold).
+    holiday_start: datetime | None = None
+    holiday_end: datetime | None = None
 
     def __post_init__(self) -> None:
         """Normalize mutable constructor inputs for a frozen snapshot."""

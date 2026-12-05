@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from datetime import datetime
 from typing import Any
 
 from ..comfort_warm_floor import supports_comfort_warm_floor_profile
@@ -242,8 +243,10 @@ def _fan_coil_hvac_action(
     return CURRENT_HVAC_IDLE
 
 
-def _fan_coil_preset_mode(hold_type: int) -> str:
+def _fan_coil_preset_mode(hold_type: int, is_alth: bool = False) -> str:
     """Return the FC600 preset corresponding to HoldType."""
+    if is_alth and hold_type == HoldType.HOLIDAY:
+        return PRESET_AWAY
     if hold_type == HoldType.STANDBY:
         return PRESET_OFF
     if hold_type == HoldType.PERMANENT_HOLD:
@@ -255,8 +258,8 @@ def _fan_coil_preset_mode(hold_type: int) -> str:
     return PRESET_FOLLOW_SCHEDULE
 
 
-def _fan_coil_preset_modes(hold_type: int) -> tuple[str, ...]:
-    """Return FC600 presets, adding Schedule Override only while active."""
+def _fan_coil_preset_modes(hold_type: int, is_alth: bool = False) -> tuple[str, ...]:
+    """Return FC600 presets, adding Schedule Override (or Altech Away) only while active."""
     return _normalized_preset_modes(
         (
             PRESET_FOLLOW_SCHEDULE,
@@ -264,7 +267,7 @@ def _fan_coil_preset_modes(hold_type: int) -> tuple[str, ...]:
             PRESET_ECO,
             PRESET_OFF,
         ),
-        _fan_coil_preset_mode(hold_type),
+        _fan_coil_preset_mode(hold_type, is_alth),
     )
 
 
@@ -588,8 +591,8 @@ def _parse_fan_coil_climate_device(
             if is_alth
             else (HVAC_MODE_HEAT, HVAC_MODE_COOL, HVAC_MODE_AUTO)
         ),
-        preset_mode=_fan_coil_preset_mode(hold_type),
-        preset_modes=_fan_coil_preset_modes(hold_type),
+        preset_mode=_fan_coil_preset_mode(hold_type, is_alth),
+        preset_modes=_fan_coil_preset_modes(hold_type, is_alth),
         fan_mode=_fan_coil_fan_mode(fan_mode),
         fan_modes=(
             FAN_MODE_AUTO,
@@ -622,7 +625,31 @@ def _parse_fan_coil_climate_device(
         schedule_enabled=_alth_mode_schedule_enabled(device_status, scomm) if is_alth else None,
         hvac_master=is_alth and _payload_int(scomm.get("HVACMaster")) == 1,
         optimum_start=_payload_flag(scomm.get("OptimizeStart")) if is_alth else None,
+        **(_alth_holiday_window(device_status) if is_alth else {}),
     )
+
+
+def _alth_holiday_window(device_status: dict[str, Any]) -> dict[str, datetime]:
+    """Return holiday_start / holiday_end decoded from sTimeH.TimeHold, empty when no holiday is set.
+
+    TimeHold is an 8-character header followed by 14-character YYYYMMDDhhmmss slots ("f" when empty):
+    the first filled slot is the start, the last one the end.
+    """
+    time_h = device_status.get("sTimeH")
+    if not isinstance(time_h, dict) or _payload_int(time_h.get("TimeHoldEnable")) != 1:
+        return {}
+    raw = time_h.get("TimeHold")
+    if not isinstance(raw, str):
+        return {}
+    dates = []
+    for index in range(8, len(raw) - 13, 14):
+        try:
+            dates.append(datetime.strptime(raw[index : index + 14], "%Y%m%d%H%M%S"))
+        except ValueError:
+            continue
+    if len(dates) < 2:
+        return {}
+    return {"holiday_start": dates[0], "holiday_end": dates[-1]}
 
 
 def _payload_flag(value: Any) -> bool | None:
