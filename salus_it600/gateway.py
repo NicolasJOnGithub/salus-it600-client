@@ -1546,6 +1546,38 @@ class IT600Gateway:
             },
         )
 
+    async def set_control_box_zone_damper(self, sensor_id: str, angle: int) -> None:
+        """Set the minimum or maximum opening angle (0-90°) of an Altech control box zone damper.
+
+        ``sensor_id`` is the zone's ``..._damper_min`` or ``..._damper_max`` sensor: it carries the
+        zone endpoint to write. The minimum cannot go above the maximum, nor the other way round.
+        """
+
+        if isinstance(angle, bool) or not isinstance(angle, int) or not 0 <= angle <= 90:
+            raise IT600ValidationError("angle must be an int between 0 and 90")
+        if sensor_id.endswith("_damper_min"):
+            field, sibling_id = "SetDamMinP", sensor_id.removesuffix("_min") + "_max"
+        elif sensor_id.endswith("_damper_max"):
+            field, sibling_id = "SetDamMaxP", sensor_id.removesuffix("_max") + "_min"
+        else:
+            raise IT600ValidationError(f"{sensor_id} is not a control box damper sensor")
+        sensor = self._control_box_sensor_devices.get(sensor_id)
+        if sensor is None:
+            raise IT600DeviceNotFoundError(
+                DEVICE_NOT_FOUND_ERROR.format(device_type="control box damper", device_id=sensor_id)
+            )
+        sibling = self._control_box_sensor_devices.get(sibling_id)
+        if sibling is not None and isinstance(sibling.state, int):
+            if field == "SetDamMinP" and angle > sibling.state:
+                raise IT600ValidationError(f"The minimum angle cannot exceed the maximum ({sibling.state}°)")
+            if field == "SetDamMaxP" and angle < sibling.state:
+                raise IT600ValidationError(f"The maximum angle cannot be below the minimum ({sibling.state}°)")
+
+        await self._make_encrypted_request(
+            "write",
+            {"requestAttr": "write", "id": [{"data": sensor.data, "sComm": {field: angle}}]},
+        )
+
     async def _set_switch_device_state(self, device_id: str, is_on: bool) -> None:
         """Set a switch or relay device state."""
         device = self._require_device(device_id, self._switch_devices, "switch")
