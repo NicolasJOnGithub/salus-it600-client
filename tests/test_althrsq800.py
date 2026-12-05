@@ -102,6 +102,16 @@ class AlthHumidityAndBatteryTest(unittest.TestCase):
         ids = [s.unique_id for s in parse_climate_binary_sensor_devices(payload, device)]
         self.assertNotIn("001e5e0902ca5389_battery_error", ids)
 
+    def test_optimum_stop_and_temperature_offset(self) -> None:
+        payload = copy.deepcopy(CUISINE)
+        payload["sComm"]["OptimizeStop"] = 1
+        payload["sTherS"]["TempCalibration_x10"] = -15
+        device = parse_climate_device(payload)
+        self.assertIs(device.optimum_stop, True)
+        self.assertEqual(device.temperature_offset, -1.5)
+        self.assertIsNone(_device().optimum_stop)
+        self.assertIsNone(_device().temperature_offset)
+
     def test_optimum_start(self) -> None:
         for raw, expected in ((1, True), (0, False)):
             payload = copy.deepcopy(CUISINE)
@@ -210,6 +220,28 @@ class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
             gateway, request = await self._gateway(device)
             await gateway.set_climate_optimum_start(device.unique_id, enabled)
             self.assertEqual(self._writes(request), [{"sComm": {"SetOptimizeStart": value}}])
+
+    async def test_writes_optimum_stop(self) -> None:
+        payload = copy.deepcopy(CUISINE)
+        payload["sComm"]["OptimizeStop"] = 0
+        device = parse_climate_device(payload)
+        gateway, request = await self._gateway(device)
+        await gateway.set_climate_optimum_stop(device.unique_id, True)
+        self.assertEqual(self._writes(request), [{"sComm": {"SetOptimizeStop": 1}}])
+
+    async def test_writes_temperature_offset(self) -> None:
+        payload = copy.deepcopy(CUISINE)
+        payload["sTherS"]["TempCalibration_x10"] = 0
+        device = parse_climate_device(payload)
+        gateway, request = await self._gateway(device)
+        await gateway.set_climate_temperature_offset(device.unique_id, -1.5)
+        await gateway.set_climate_temperature_offset(device.unique_id, 0.7)
+        self.assertEqual(
+            self._writes(request),
+            [{"sTherS": {"SetTempCalibration_x10": -15}}, {"sTherS": {"SetTempCalibration_x10": 7}}],
+        )
+        with self.assertRaises(IT600ValidationError):
+            await gateway.set_climate_temperature_offset(device.unique_id, 3.5)
 
     async def test_rejects_optimum_start_when_unsupported(self) -> None:
         device = _device()

@@ -370,6 +370,10 @@ class ClimateDevice:
     hvac_master: bool = False
     # Altech only: sComm.OptimizeStart, start early to reach the setpoint on time. None when not supported.
     optimum_start: bool | None = None
+    # Altech only: sComm.OptimizeStop, stop early before the schedule ends. None when not supported.
+    optimum_stop: bool | None = None
+    # Altech only: sTherS.TempCalibration_x10, offset added to the measured temperature (°C).
+    temperature_offset: float | None = None
     # Altech only, while a holiday is set: its start and end, gateway local time (sTimeH.TimeHold).
     holiday_start: datetime | None = None
     holiday_end: datetime | None = None

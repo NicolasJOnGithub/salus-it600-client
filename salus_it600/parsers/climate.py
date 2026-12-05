@@ -626,6 +626,8 @@ def _parse_fan_coil_climate_device(
         schedule_enabled=_alth_mode_schedule_enabled(device_status, scomm) if is_alth else None,
         hvac_master=is_alth and _payload_int(scomm.get("HVACMaster")) == 1,
         optimum_start=_payload_flag(scomm.get("OptimizeStart")) if is_alth else None,
+        optimum_stop=_payload_flag(scomm.get("OptimizeStop")) if is_alth else None,
+        temperature_offset=_alth_temperature_offset(ther) if is_alth else None,
         holiday_start=holiday_start,
         holiday_end=holiday_end,
     )
@@ -652,6 +654,12 @@ def _alth_holiday_window(device_status: dict[str, Any]) -> tuple[datetime | None
     if len(dates) < 2:
         return None, None
     return dates[0], dates[-1]
+
+
+def _alth_temperature_offset(ther: dict[str, Any]) -> float | None:
+    """Return sTherS.TempCalibration_x10 in °C, None when missing."""
+    value = _payload_int(ther.get("TempCalibration_x10"))
+    return None if value is None else value / 10
 
 
 def _payload_flag(value: Any) -> bool | None:

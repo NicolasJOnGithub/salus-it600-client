@@ -1842,15 +1842,36 @@ class IT600Gateway:
 
     async def set_climate_optimum_start(self, device_id: str, enabled: bool) -> None:
         """Enable or disable optimum start on an Altech thermostat."""
+        await self._set_alth_flag(device_id, enabled, "optimum_start", "SetOptimizeStart")
+
+    async def set_climate_optimum_stop(self, device_id: str, enabled: bool) -> None:
+        """Enable or disable optimum stop on an Altech thermostat."""
+        await self._set_alth_flag(device_id, enabled, "optimum_stop", "SetOptimizeStop")
+
+    async def _set_alth_flag(self, device_id: str, enabled: bool, attribute: str, field: str) -> None:
+        """Write one 0/1 sComm setting of an Altech thermostat that reports ``attribute``."""
 
         if not isinstance(enabled, bool):
             raise TypeError("enabled must be a bool")
 
         device = self._require_device(device_id, self._climate_devices, "climate")
-        if device.optimum_start is None:
-            raise IT600ValidationError(f"Climate device {device_id} does not support optimum start")
+        if getattr(device, attribute) is None:
+            label = attribute.replace("_", " ")
+            raise IT600ValidationError(f"Climate device {device_id} does not support {label}")
 
-        await self._write_device(device, {"sComm": {"SetOptimizeStart": int(enabled)}})
+        await self._write_device(device, {"sComm": {field: int(enabled)}})
+
+    async def set_climate_temperature_offset(self, device_id: str, offset: float) -> None:
+        """Set the temperature offset (-3.0 to 3.0 °C, 0.1 steps) of an Altech thermostat."""
+
+        if isinstance(offset, bool) or not isinstance(offset, int | float) or not -3 <= offset <= 3:
+            raise IT600ValidationError("offset must be between -3.0 and 3.0 °C")
+
+        device = self._require_device(device_id, self._climate_devices, "climate")
+        if device.temperature_offset is None:
+            raise IT600ValidationError(f"Climate device {device_id} does not support a temperature offset")
+
+        await self._write_device(device, {"sTherS": {"SetTempCalibration_x10": round(offset * 10)}})
 
     async def set_mini_trv_mode(self, device_id: str, mode: MiniTrvMode) -> None:
         """Set an it600MINITRV to Auto, Manual On (open) or Manual Off (closed).
