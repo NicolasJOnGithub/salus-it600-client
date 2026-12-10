@@ -11,6 +11,7 @@ An asynchronous Python client for **local** control and monitoring of [Salus iT6
 | **Standard heat-only iT600 / TRV devices** | Heat/off/auto control model, active target temperature, battery level, 0.1 °C precision |
 | **SQ610 / SQ610RF Quantum** | Off/heat modes, cool mode when the thermostat reports cooling support, Away / Permanent Hold / Follow Schedule presets, reported Schedule Override state, normalized humidity, floor temperature (external probe), battery level, 0.1 °C precision, read-only decoded Advanced Settings |
 | **FC600 fan-coil** | Off/heat/cool modes, Follow Schedule / Permanent Hold / Eco presets when supported, reported Schedule Override state, fan modes (auto/high/medium/low/off), separate heating/cooling setpoints |
+| **Altech ALTHRSQ800WRF** | Heating/cooling/off, schedule/manual/Eco presets and separate setpoints through `sTherS`/`sComm`; fan controls only when reported. See [Altech notes](docs/altech-sq800.md). |
 | **TRV3RF** | Heat/off/auto modes, valve opening %, battery (voltage curve), open-window detection, error code diagnostics |
 
 All thermostat families expose the same normalized climate model where their
@@ -75,7 +76,9 @@ Smart plugs and relays (SP600, SPE600, SR600, and RS600 relay endpoints): on/off
 
 it600MINITRV: read the reported mode from `BinarySensorDevice.mini_trv_mode` and set Auto, Manual On (open) or Manual Off (closed) with `set_mini_trv_mode(device_id, MiniTrvMode.AUTO)`. A mode change takes about 4 seconds, because the client waits before asking the TRV for a status report.
 
-The it600MINITRV's own temperature is decoded from the last report the TRV sent (`sIT600I.CommandResponse_d`), and the last good reading is kept until a new one arrives. The TRV sends reports irregularly, so the reading can be several hours old (gaps of 4-8 hours have been seen with the vendor app closed). Mode changes request a fresh report.
+The it600MINITRV's own temperature is decoded from the last report the TRV sent (`sIT600I.CommandResponse_d`), and the last good reading is kept until a new one arrives. The TRV sends reports irregularly, so the reading can be several hours old (gaps of 4-8 hours have been seen with the vendor app closed). Mode changes request a fresh report. The client can also ask for one regularly: with `IT600Gateway(..., mini_trv_request_report_after=seconds)`, `poll_status()` sends the TRV's status request whenever it has gone that long without a new report or a request for one, and the reply shows up in a later poll. To change it at runtime, set `gateway.mini_trv_request_report_after` to a number of seconds, or `None` to turn it off; the next poll uses the new value. The vendor app never does this on a schedule; it asks only when a device's information screen opens, when its refresh button is tapped, and after a command. So this is off by default, because the effect of extra requests on the TRV's battery life has not been measured.
+
+After a gateway restart, the gateway has no status for an it600MINITRV until the TRV next sends a message, so the TRV is missing from `binary_sensor_devices` and its entities are unavailable. Whatever `mini_trv_request_report_after` is set to, `poll_status()` asks each such online TRV for a status report straight away. The TRV usually returns on the next poll. If it doesn't, the request is retried up to four times with exponential backoff (based on 30 seconds), and then on the `mini_trv_request_report_after` schedule, or not at all when that is `None`.
 
 ### RS600 notes
 
@@ -134,7 +137,7 @@ Rejected attempts are identified by a characteristic 33-byte reject frame (trail
 
 ## Supported devices
 
-SQ610RF, SQ610RF(WB), SQ610RFNH, SQ610RFNH(WB), FC600, TRV3RF, it600MINITRV, it600Receiver, it600WC, SP600, SPE600, SR600, RS600, SW600, OS600, WLS600, SmokeSensor-EM, SD600, TS600, RE600, RE10B, PS600, ECM600.
+SQ610RF, SQ610RF(WB), SQ610RFNH, SQ610RFNH(WB), FC600, ALTHRSQ800WRF, TRV3RF, it600MINITRV, it600Receiver, it600WC, SP600, SPE600, SR600, RS600, SW600, OS600, WLS600, SmokeSensor-EM, SD600, TS600, RE600, RE10B, PS600, ECM600.
 
 ### Unsupported
 

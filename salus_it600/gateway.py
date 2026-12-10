@@ -5,6 +5,7 @@ import json
 import logging
 import math
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Self, TypeVar
 
@@ -45,11 +46,17 @@ from .const import (
 )
 from .device_models import (
     MODEL_MINI_TRV,
-    is_alth_thermostat_model,
+    is_altech_model,
     is_binary_sensor_summary,
     is_fan_coil_model,
     is_sq610_model,
     is_trv_model,
+)
+from .display_resolution import (
+    DISPLAY_RESOLUTION_PENDING_SECONDS,
+    build_display_resolution_command,
+    display_resolution_applied,
+    validated_display_settings,
 )
 from .encryptor import IT600Encryptor
 from .exceptions import (
@@ -72,9 +79,11 @@ from .models import (
 )
 from .parsers import (
     PARSING_EXCEPTIONS,
+    decode_mini_trv_report,
     device_short_id,
     is_control_box_summary,
     is_control_box_zone_summary,
+    is_mini_trv_missing_status,
     parse_binary_diagnostic_devices,
     parse_binary_relay_sensor_devices,
     parse_binary_sensor_device,
@@ -123,6 +132,14 @@ _MINI_TRV_MODE_COMMANDS = {
 }
 _MINI_TRV_STATUS_REQUEST = "42 33 37 00 00 00 00 00 00 00 00 78"
 _MINI_TRV_STATUS_REQUEST_DELAY = 4.0
+# Exponential backoff for the status request sent to an online it600MINITRV
+# with no `sIT600I` block (after a gateway restart), whatever
+# `mini_trv_request_report_after` is. A failed write or an unanswered request
+# is retried after the base delay, doubling each time, up to the retry limit.
+# The base is about twice the longest reply time seen (about 15 seconds).
+# Requests are only sent during polls, so each wait ends at the next poll.
+_MINI_TRV_MISSING_STATUS_BACKOFF_BASE = 30.0
+_MINI_TRV_MISSING_STATUS_MAX_RETRIES = 4
 # The gateway drops idle keep-alive connections without telling the client, so
 # the next request on a reused connection fails with ServerDisconnectedError.
 # One retry opens a fresh connection for ordinary requests. Sequenced settings
@@ -160,10 +177,25 @@ _ALTH_HVAC_MODES = {
 }
 
 
+# sTimeH.TimeHold as the Altech app writes it for a holiday (docs/altech-sq800.md):
+# a header, then 14-character YYYYMMDDhhmmss slots, "f" when empty: start,
+# empty, end, then five empty slots (120 characters).
+_ALTH_TIME_HOLD_HEADER = "08ffffff"
+_ALTH_TIME_HOLD_SLOT_FORMAT = "%Y%m%d%H%M%S"
+_ALTH_TIME_HOLD_EMPTY_SLOT = "f" * 14
+_ALTH_HOLIDAY_MIN_TEMPERATURE = 5.0
+_ALTH_HOLIDAY_MAX_TEMPERATURE = 35.0
+
+
 def _alth_time_hold(start: datetime, end: datetime) -> str:
-    """Encode an Altech TimeHold: header, start slot, empty slot, end slot, then empty slots (120 characters)."""
-    empty = "f" * 14
-    return "08ffffff" + start.strftime("%Y%m%d%H%M%S") + empty + end.strftime("%Y%m%d%H%M%S") + empty * 5
+    """Encode the TimeHold of an Altech holiday from ``start`` to ``end``."""
+    return (
+        _ALTH_TIME_HOLD_HEADER
+        + start.strftime(_ALTH_TIME_HOLD_SLOT_FORMAT)
+        + _ALTH_TIME_HOLD_EMPTY_SLOT
+        + end.strftime(_ALTH_TIME_HOLD_SLOT_FORMAT)
+        + _ALTH_TIME_HOLD_EMPTY_SLOT * 5
+    )
 
 
 _SQ610_HVAC_MODES = {
@@ -190,6 +222,7 @@ DeviceT = TypeVar(
 )
 
 
+# Fork only: blocks write_control_box_property accepts.
 _CONTROL_BOX_WRITE_SECTIONS = frozenset({"sCtrBox", "sIntCtr", "sComm"})
 
 
@@ -212,6 +245,15 @@ def _validate_positive_number(value: float, field_name: str) -> int | float:
     if not math.isfinite(value) or value <= 0:
         raise IT600ValidationError(f"{field_name} must be a finite number greater than 0")
     return value
+
+
+def _validate_mini_trv_request_report_after(
+    value: float | None,
+) -> int | float | None:
+    """Validate `mini_trv_request_report_after`: None, or seconds greater than 0."""
+    if value is None:
+        return None
+    return _validate_positive_number(value, "mini_trv_request_report_after")
 
 
 def _validate_int_range(
@@ -459,6 +501,48 @@ def _flatten_dict(data: dict[str, Any]) -> dict[str, Any]:
     return flattened
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class _SettingsWrite:
+    """One kind of B11 settings write: its checks, encoder and wording."""
+
+    label: str
+    setting: str
+    title: str
+    validate: Callable[..., bytes]
+    build: Callable[[dict[str, Any], bool], str | None]
+    applied: Callable[[dict[str, Any], str], bool]
+    pending_seconds: float
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class _PendingSettingsWrite:
+    """A sent settings command and how to tell that the device applied it."""
+
+    command: str
+    expires_at: float
+    applied: Callable[[dict[str, Any], str], bool]
+
+
+@dataclass
+class _MiniTrvReportState:
+    """When one it600MINITRV last reported, and when it was last asked to."""
+
+    # The last `CommandResponse_d` seen. A changed value that decodes is a new
+    # report; a poll that omits the field changes nothing.
+    response: str | None = None
+    # Loop times; None means unknown. The report already present on the first
+    # poll has an unknown age, so it does not set `reported_at`.
+    reported_at: float | None = None
+    requested_at: float | None = None
+    # Whether the last status request failed, so repeats are logged at debug.
+    request_failed: bool = False
+    # Status requests sent, including failed writes, since the TRV's record
+    # lost its `sIT600I` block. The first is sent straight away and logged at
+    # info; retries back off exponentially, then follow
+    # `mini_trv_request_report_after`.
+    missing_status_attempts: int = 0
+
+
 class IT600Gateway:
     """Async client for one Salus UG600 local gateway."""
 
@@ -470,6 +554,7 @@ class IT600Gateway:
         request_timeout: float = 5,
         session: aiohttp.ClientSession | None = None,
         debug: bool = False,
+        mini_trv_request_report_after: float | None = None,
     ) -> None:
         """Create a gateway client.
 
@@ -482,6 +567,11 @@ class IT600Gateway:
             session: Optional externally managed aiohttp session.
             debug: Log raw encrypted-command JSON before encryption and after
                 decryption.
+            mini_trv_request_report_after: Seconds an it600MINITRV can go
+                without a new report, or a request for one, before
+                `poll_status()` asks it for one. None (default) turns this off;
+                a TRV with no status after a gateway restart is still asked
+                once.
         """
         euid = _validate_non_empty_string(euid, "euid")
         host = _validate_non_empty_string(host, "host")
@@ -489,6 +579,9 @@ class IT600Gateway:
         request_timeout = _validate_positive_number(
             request_timeout,
             "request_timeout",
+        )
+        mini_trv_request_report_after = _validate_mini_trv_request_report_after(
+            mini_trv_request_report_after
         )
 
         self._euid = euid
@@ -499,9 +592,12 @@ class IT600Gateway:
         self._request_timeout = request_timeout
         self._disconnect_retry_delay = _DISCONNECT_RETRY_DELAY
         self._debug = debug
+        self._mini_trv_request_report_after = mini_trv_request_report_after
         self._lock = asyncio.Lock()  # Gateway supports very few concurrent requests
-        self._comfort_floor_lock = asyncio.Lock()
-        self._pending_floor_commands: dict[str, tuple[str, float]] = {}
+        # Every B11 settings write sends the whole settings body, so all of
+        # them share one lock and one pending command per device.
+        self._settings_write_lock = asyncio.Lock()
+        self._pending_settings_writes: dict[str, _PendingSettingsWrite] = {}
 
         self._session = session
         self._close_session = False
@@ -541,6 +637,10 @@ class IT600Gateway:
         # Ensures a command is executed to completion prior to commencing
         # the next for the same TRV.
         self._mini_trv_command_locks: dict[str, asyncio.Lock] = {}
+        self._mini_trv_report_states: dict[str, _MiniTrvReportState] = {}
+        # Online it600MINITRVs whose record in the last poll had no `sIT600I`
+        # block, as unique ID -> the record's `data` envelope for writes.
+        self._mini_trv_missing_status: dict[str, dict[str, Any]] = {}
 
     async def connect(self) -> str:
         """Validate gateway access and return the gateway MAC address.
@@ -720,6 +820,25 @@ class IT600Gateway:
         """
         return self._combined_detail_requests
 
+    @property
+    def mini_trv_request_report_after(self) -> int | float | None:
+        """Seconds an it600MINITRV can go without a report before one is requested.
+
+        None means `poll_status()` never asks on a schedule; it still asks a TRV
+        once when its record has no `sIT600I` block after a gateway restart. It
+        can be changed at any time and the next poll uses the new value. Each
+        TRV's wait is measured from its last new report or request, so after a
+        change the next poll asks every TRV that has already waited longer than
+        the new value.
+        """
+        return self._mini_trv_request_report_after
+
+    @mini_trv_request_report_after.setter
+    def mini_trv_request_report_after(self, value: float | None) -> None:
+        self._mini_trv_request_report_after = _validate_mini_trv_request_report_after(
+            value
+        )
+
     async def poll_status(self) -> None:
         """Refresh all known device collections from the gateway.
 
@@ -728,6 +847,13 @@ class IT600Gateway:
         `deviceid` request and falls back to one request per device family when
         the gateway does not handle that. Invalid individual devices are logged
         and skipped; gateway communication errors propagate to the caller.
+
+        Afterwards, each online it600MINITRV whose record has no `sIT600I`
+        block (after a gateway restart) is asked once for a status report,
+        whatever `mini_trv_request_report_after` is. If that is set, each online
+        it600MINITRV that has gone that many seconds without a new report or a
+        request for one is asked too (see `_request_mini_trv_reports`). The
+        reply shows up in a later poll.
         """
 
         all_devices = await self._make_encrypted_request(
@@ -788,6 +914,8 @@ class IT600Gateway:
             await self._refresh_meter_devices(meters)
         finally:
             self._prefetched_details = None
+
+        await self._request_mini_trv_reports()
 
     async def _prefetch_device_details(
         self,
@@ -1038,6 +1166,7 @@ class IT600Gateway:
         local_devices: dict[str, BinarySensorDevice] = {}
         diagnostic_devices: dict[str, BinarySensorDevice] = {}
         sensor_devices: dict[str, SensorDevice] = {}
+        missing_status: dict[str, dict[str, Any]] = {}
 
         # Signal-quality and MiniTRV temperature readings are not in every
         # poll, so the previous collection is handed to the parser to carry
@@ -1072,6 +1201,13 @@ class IT600Gateway:
 
             if device is not None:
                 local_devices[device.unique_id] = device
+                if device.model == MODEL_MINI_TRV:
+                    self._note_mini_trv_report(device.unique_id, device_status)
+                    self._mini_trv_report_state(
+                        device.unique_id
+                    ).missing_status_attempts = 0
+            elif is_mini_trv_missing_status(device_status):
+                missing_status[unique_id] = device_status["data"]
 
             for diagnostic in diagnostics:
                 diagnostic_devices[diagnostic.unique_id] = diagnostic
@@ -1081,6 +1217,18 @@ class IT600Gateway:
 
         self._binary_sensor_devices = local_devices
         self._binary_sensor_diagnostic_devices = diagnostic_devices
+        self._mini_trv_missing_status = missing_status
+        # Forget report state for TRVs missing from this poll (offline ones are
+        # still listed), so the dict doesn't keep removed devices. A TRV that
+        # returns is treated like one seen at startup and asked straight away.
+        # A TRV whose record has no `sIT600I` block keeps its state, so the
+        # request that brings the block back also starts its wait.
+        for device_id in (
+            self._mini_trv_report_states.keys()
+            - local_devices.keys()
+            - missing_status.keys()
+        ):
+            del self._mini_trv_report_states[device_id]
         self._binary_sensor_sensor_devices = sensor_devices
         _LOGGER.debug("Refreshed %s binary sensor devices", len(local_devices))
 
@@ -1152,7 +1300,8 @@ class IT600Gateway:
             devices,
             "control box",
         ):
-            unique_id = device_status.get("data", {}).get("UniID")
+            data = device_status.get("data")
+            unique_id = data.get("UniID") if isinstance(data, dict) else None
             try:
                 sensors = parse_control_box_sensor_devices(
                     device_status,
@@ -1162,8 +1311,8 @@ class IT600Gateway:
                 self._log_parse_failure("control box", unique_id, err)
                 continue
 
-            if unique_id is not None:
-                control_boxes[unique_id] = device_status["data"]
+            if unique_id is not None and isinstance(data, dict):
+                control_boxes[unique_id] = data
             for sensor in sensors:
                 sensor_devices[sensor.unique_id] = sensor
 
@@ -1172,8 +1321,9 @@ class IT600Gateway:
             "control box zone",
         ):
             box_name = None
-            box_id = zone_status.get("data", {}).get("UniID")
-            box_sensor = sensor_devices.get(box_id)
+            zone_data = zone_status.get("data")
+            box_id = zone_data.get("UniID") if isinstance(zone_data, dict) else None
+            box_sensor = sensor_devices.get(box_id) if isinstance(box_id, str) else None
             if box_sensor is not None:
                 box_name = box_sensor.name
             try:
@@ -1247,6 +1397,149 @@ class IT600Gateway:
         """
 
         return self._mini_trv_command_locks.setdefault(device_id, asyncio.Lock())
+
+    def _mini_trv_report_time(self) -> float:
+        return asyncio.get_running_loop().time()
+
+    def _mini_trv_report_state(self, device_id: str) -> _MiniTrvReportState:
+        return self._mini_trv_report_states.setdefault(device_id, _MiniTrvReportState())
+
+    def _note_mini_trv_report(
+        self,
+        device_id: str,
+        device_status: dict[str, Any],
+    ) -> None:
+        """Record when an it600MINITRV's `CommandResponse_d` holds a new report.
+
+        The gateway keeps the last report, so a new one shows up as a changed
+        value. A value that does not decode, such as another kind of response,
+        is not a status report and does not count.
+        """
+        sit600i = device_status.get("sIT600I")
+        response = sit600i.get("CommandResponse_d") if isinstance(sit600i, dict) else None
+        state = self._mini_trv_report_state(device_id)
+        if not isinstance(response, str) or not response or response == state.response:
+            return
+
+        first_seen = state.response is None
+        state.response = response
+        if not first_seen and decode_mini_trv_report(response) is not None:
+            state.reported_at = self._mini_trv_report_time()
+            state.request_failed = False
+
+    def _mini_trv_report_request_due(self, state: _MiniTrvReportState, now: float) -> bool:
+        request_after = self._mini_trv_request_report_after
+        if request_after is None:
+            return False
+        times = [t for t in (state.reported_at, state.requested_at) if t is not None]
+        return not times or now - max(times) >= request_after
+
+    def _mini_trv_missing_status_request_due(
+        self,
+        state: _MiniTrvReportState,
+        now: float,
+    ) -> bool:
+        """Return whether a TRV with no `sIT600I` block should be asked again.
+
+        Retries back off exponentially from the last request; once they are
+        used up, only `mini_trv_request_report_after` applies.
+        """
+        attempts = state.missing_status_attempts
+        if attempts == 0 or state.requested_at is None:
+            return True
+        if attempts <= _MINI_TRV_MISSING_STATUS_MAX_RETRIES:
+            backoff = _MINI_TRV_MISSING_STATUS_BACKOFF_BASE * 2 ** (attempts - 1)
+            if now - state.requested_at >= backoff:
+                return True
+        return self._mini_trv_report_request_due(state, now)
+
+    async def _request_mini_trv_reports(self) -> None:
+        """Ask it600MINITRVs for a status report where one is needed.
+
+        Two cases, each TRV at most once per poll:
+
+        - An online TRV whose record has no `sIT600I` block, which happens
+          after a gateway restart, has no device until the TRV sends a
+          message. Whatever `mini_trv_request_report_after` is, it is asked
+          straight away and, while the block is still missing, retried with
+          exponential backoff, since a write can fail or go unanswered. After
+          the last retry it follows the schedule below; with None it is not
+          asked again.
+        - When `mini_trv_request_report_after` is set, an online TRV that has
+          gone that long without a new report or a request is asked.
+
+        A TRV is skipped while another command sequence for it holds its lock:
+        `set_mini_trv_mode()` asks for a report itself, and a request written
+        during its pause would cancel the mode command. A failed request is
+        logged and counts as a request for the schedule; it does not fail the
+        poll.
+        """
+        for device_id, data in list(self._mini_trv_missing_status.items()):
+            state = self._mini_trv_report_state(device_id)
+            lock = self._mini_trv_command_lock(device_id)
+            if lock.locked() or not self._mini_trv_missing_status_request_due(
+                state, self._mini_trv_report_time()
+            ):
+                continue
+
+            async with lock:
+                state.missing_status_attempts += 1
+                if await self._send_mini_trv_status_request(device_id, data, state):
+                    log = _LOGGER.info if state.missing_status_attempts == 1 else _LOGGER.debug
+                    log(
+                        "it600MINITRV %s has no status on the gateway (usually after "
+                        "a gateway restart); asked it for a status report (attempt %s)",
+                        device_id,
+                        state.missing_status_attempts,
+                    )
+
+        if self._mini_trv_request_report_after is None:
+            return
+
+        for device_id, device in list(self._binary_sensor_devices.items()):
+            if device.model != MODEL_MINI_TRV or not device.available:
+                continue
+            state = self._mini_trv_report_state(device_id)
+            lock = self._mini_trv_command_lock(device_id)
+            if lock.locked() or not self._mini_trv_report_request_due(
+                state, self._mini_trv_report_time()
+            ):
+                continue
+
+            async with lock:
+                if await self._send_mini_trv_status_request(
+                    device_id, device.data, state
+                ):
+                    _LOGGER.debug("Asked it600MINITRV %s for a status report", device_id)
+
+    async def _send_mini_trv_status_request(
+        self,
+        device_id: str,
+        data: dict[str, Any],
+        state: _MiniTrvReportState,
+    ) -> bool:
+        """Write the status request to one it600MINITRV; return whether it was sent.
+
+        The caller holds the TRV's command lock. The gateway answers `success`
+        to any `SetCommand_d`, so only a later poll shows whether it worked.
+        """
+        state.requested_at = self._mini_trv_report_time()
+        try:
+            await self._write_device_data(
+                data,
+                {"sIT600I": {"SetCommand_d": _MINI_TRV_STATUS_REQUEST}},
+            )
+        except (IT600CommandError, IT600ConnectionError) as err:
+            log = _LOGGER.debug if state.request_failed else _LOGGER.warning
+            log(
+                "Could not ask it600MINITRV %s for a status report: %s",
+                device_id,
+                err,
+            )
+            state.request_failed = True
+            return False
+        state.request_failed = False
+        return True
 
     def _require_device(
         self,
@@ -1408,23 +1701,93 @@ class IT600Gateway:
 
         return raw_properties
 
-    def _comfort_floor_time(self) -> float:
+    def _settings_write_time(self) -> float:
         return asyncio.get_running_loop().time()
 
-    async def _read_comfort_status(self, device: ClimateDevice) -> dict[str, Any]:
+    async def _read_settings_status(
+        self, device: ClimateDevice, write: _SettingsWrite,
+    ) -> dict[str, Any]:
         """Read one fresh matching online device; never replay a settings write."""
         response = await self._make_encrypted_request(
             "read", {"requestAttr": "deviceid", "id": [{"data": device.data}]},
         )
-        matches = [item for item in _response_items(response, "floor-comfort detail")
+        matches = [item for item in _response_items(response, f"{write.label} detail")
                    if item.get("data") == device.data and item.get("status") == "success"]
         if len(matches) != 1:
-            raise IT600CommandError("Expected one successful floor-comfort device response")
+            raise IT600CommandError(f"Expected one successful {write.label} device response")
         status = matches[0]
         if status.get("sZDOInfo", {}).get("OnlineStatus_i") != 1:
-            raise IT600ValidationError("Cannot change floor comfort on an offline device")
-        validated_comfort_settings(status, check_command=False)
+            raise IT600ValidationError(f"Cannot change {write.setting} on an offline device")
+        write.validate(status, check_command=False)
         return status
+
+    @staticmethod
+    def _pending_write_applied(status: dict[str, Any], pending: _PendingSettingsWrite) -> bool:
+        """Return whether the device reports a pending write, of either kind.
+
+        Another kind's check may reject the fresh snapshot, for example after a
+        mode change. That is not confirmation; the pending expiry still applies.
+        """
+        try:
+            return pending.applied(status, pending.command)
+        except IT600ValidationError:
+            return False
+
+    async def _write_settings_body(self, device: ClimateDevice, write: _SettingsWrite) -> None:
+        """Send one B11 settings write under the shared per-device pending guard.
+
+        Any local settings write the device has not applied blocks every other
+        one until it is applied or expires, because each write carries the whole
+        body and would restore the settings the device still reports.
+        """
+        if not device.available:
+            raise IT600ValidationError(f"Cannot change {write.setting} on an offline device")
+        async with self._settings_write_lock:
+            status = await self._read_settings_status(device, write)
+            pending = self._pending_settings_writes.get(device.unique_id)
+            expired_command = None
+            if pending is not None:
+                if self._pending_write_applied(status, pending):
+                    del self._pending_settings_writes[device.unique_id]
+                elif self._settings_write_time() < pending.expires_at:
+                    raise IT600ValidationError("Previous settings command is still pending or uncertain")
+                else:
+                    # Expiry ends blocking, but keep the local identity until
+                    # recovery succeeds. A failed stability read must not turn
+                    # this known echo into an unknown external command.
+                    expired_command = pending.command
+            echo = comfort_command_response(status)
+            # Only a known, expired local echo may bypass the in-flight echo
+            # check. Unknown external commands still use the strict guard.
+            stale_local_echo = expired_command is not None and echo == expired_command.lower() + "00"
+            original = write.validate(status, check_command=not stale_local_echo)
+            if stale_local_echo or echo == NON_SETTINGS_RESPONSE:
+                await asyncio.sleep(2)
+                stable = await self._read_settings_status(device, write)
+                if write.validate(stable, check_command=False) != original:
+                    raise IT600ValidationError(f"{write.title} settings changed during stability check")
+                if comfort_command_response(stable) != echo:
+                    stale_local_echo = False
+                    write.validate(stable)
+                status = stable
+            command = write.build(status, not stale_local_echo)
+            if command is None:
+                return
+            self._pending_settings_writes[device.unique_id] = _PendingSettingsWrite(
+                command=command,
+                expires_at=self._settings_write_time() + write.pending_seconds,
+                applied=write.applied,
+            )
+            result = await self._make_encrypted_request(
+                "write", {"requestAttr": "write", "id": [
+                    {"data": device.data, "sIT600I": {"SetCommand_d": command}},
+                ]}, retry_disconnect=False,
+            )
+            items = _response_items(result, f"{write.label} write")
+            if (len(items) != 1 or items[0].get("status") != "success"
+                    or items[0].get("data", {}).get("UniID") != device.unique_id
+                    or items[0].get("data", {}).get("Endpoint") != device.data.get("Endpoint")):
+                raise IT600CommandError(f"Gateway did not acknowledge the {write.label} write")
 
     async def set_climate_device_comfort_warm_floor(self, device_id: str, level: int) -> None:
         """Send one profile-gated settings write; return on gateway acknowledgement.
@@ -1436,53 +1799,34 @@ class IT600Gateway:
         """
         level = _validate_int_range(level, "comfort warm floor level", 0, 3)
         device = self._require_device(device_id, self._climate_devices, "climate")
-        if not device.available:
-            raise IT600ValidationError("Cannot change floor comfort on an offline device")
-        async with self._comfort_floor_lock:
-            status = await self._read_comfort_status(device)
-            pending = self._pending_floor_commands.get(device_id)
-            expired_command = None
-            if pending is not None:
-                previous_command, expires_at = pending
-                if comfort_command_matches(status, previous_command):
-                    del self._pending_floor_commands[device_id]
-                elif self._comfort_floor_time() < expires_at:
-                    raise IT600ValidationError("Previous floor-comfort command is still pending or uncertain")
-                else:
-                    # Expiry ends blocking, but keep the local identity until
-                    # recovery succeeds. A failed stability read must not turn
-                    # this known echo into an unknown external command.
-                    expired_command = previous_command
-            echo = comfort_command_response(status)
-            # Only a known, expired local echo may bypass the in-flight echo
-            # check. Unknown external commands still use the strict guard.
-            stale_local_echo = expired_command is not None and echo == expired_command.lower() + "00"
-            original = validated_comfort_settings(status, check_command=not stale_local_echo)
-            if stale_local_echo or echo == NON_SETTINGS_RESPONSE:
-                await asyncio.sleep(2)
-                stable = await self._read_comfort_status(device)
-                if validated_comfort_settings(stable, check_command=False) != original:
-                    raise IT600ValidationError("Floor-comfort settings changed during stability check")
-                if comfort_command_response(stable) != comfort_command_response(status):
-                    stale_local_echo = False
-                    validated_comfort_settings(stable)
-                status = stable
-            command = build_comfort_warm_floor_command(status, level, check_command=not stale_local_echo)
-            if command is None:
-                return
-            self._pending_floor_commands[device_id] = (
-                command, self._comfort_floor_time() + COMFORT_PENDING_SECONDS,
-            )
-            result = await self._make_encrypted_request(
-                "write", {"requestAttr": "write", "id": [
-                    {"data": device.data, "sIT600I": {"SetCommand_d": command}},
-                ]}, retry_disconnect=False,
-            )
-            items = _response_items(result, "floor-comfort write")
-            if (len(items) != 1 or items[0].get("status") != "success"
-                    or items[0].get("data", {}).get("UniID") != device.unique_id
-                    or items[0].get("data", {}).get("Endpoint") != device.data.get("Endpoint")):
-                raise IT600CommandError("Gateway did not acknowledge the floor-comfort write")
+        await self._write_settings_body(device, _SettingsWrite(
+            label="floor-comfort", setting="floor comfort", title="Floor-comfort",
+            validate=validated_comfort_settings,
+            build=lambda status, check: build_comfort_warm_floor_command(status, level, check_command=check),
+            applied=comfort_command_matches,
+            pending_seconds=COMFORT_PENDING_SECONDS,
+        ))
+
+    async def set_climate_device_display_resolution(
+        self,
+        device_id: str,
+        resolution: int,
+    ) -> None:
+        """Send one profile-gated display resolution write: 0 is 0.5 °C, 1 is 0.1 °C.
+
+        Acknowledgement is not device confirmation. Poll normally to observe the
+        device. The local pending guard expires after 120 seconds; it never
+        replays a command or restores a stale snapshot.
+        """
+        resolution = _validate_int_range(resolution, "display resolution", 0, 1)
+        device = self._require_device(device_id, self._climate_devices, "climate")
+        await self._write_settings_body(device, _SettingsWrite(
+            label="display-resolution", setting="display resolution", title="Display resolution",
+            validate=validated_display_settings,
+            build=lambda status, check: build_display_resolution_command(status, resolution, check_command=check),
+            applied=display_resolution_applied,
+            pending_seconds=DISPLAY_RESOLUTION_PENDING_SECONDS,
+        ))
 
     async def _write_sq610_property(
         self,
@@ -1499,11 +1843,19 @@ class IT600Gateway:
         request_data: dict[str, dict[str, Any]],
     ) -> None:
         """Write one encrypted command envelope for a cached device."""
+        await self._write_device_data(device.data, request_data)
+
+    async def _write_device_data(
+        self,
+        data: dict[str, Any],
+        request_data: dict[str, dict[str, Any]],
+    ) -> None:
+        """Write one encrypted command envelope addressed by a `data` envelope."""
         await self._make_encrypted_request(
             "write",
             {
                 "requestAttr": "write",
-                "id": [{"data": device.data, **request_data}],
+                "id": [{"data": data, **request_data}],
             },
         )
 
@@ -1514,10 +1866,12 @@ class IT600Gateway:
         prop: str,
         value: int | str,
     ) -> None:
-        """Write one property of an ALTHRCU800 control box (experimental).
+        """Write one raw ``Set*`` property of an ALTHRCU800 control box (experimental).
 
-        Intended for discovering which field switches the heat pump on and off.
+        A reverse-engineering aid, kept in this fork only: compare
+        ``scripts/dump_altech.py`` dumps first, and use this to confirm a key.
         Only the ``sCtrBox``, ``sIntCtr`` and ``sComm`` blocks are accepted.
+        Raises ``IT600DeviceNotFoundError`` when the gateway has no such box.
         """
 
         device_id = self._validate_device_id(device_id)
@@ -1526,34 +1880,33 @@ class IT600Gateway:
                 f"section must be one of {sorted(_CONTROL_BOX_WRITE_SECTIONS)}"
             )
         prop = _validate_non_empty_string(prop, "prop")
+        if not prop.startswith("Set"):
+            raise IT600ValidationError("prop must be a Set* write field, e.g. SetMasterMode")
         if isinstance(value, bool) or not isinstance(value, int | str):
             raise IT600ValidationError("value must be an int or a string")
         data = self._control_boxes.get(device_id)
         if data is None:
             raise IT600DeviceNotFoundError(
-                DEVICE_NOT_FOUND_ERROR.format(
-                    device_type="control box",
-                    device_id=device_id,
-                )
+                DEVICE_NOT_FOUND_ERROR.format(device_type="control box", device_id=device_id)
             )
 
         await self._make_encrypted_request(
             "write",
-            {
-                "requestAttr": "write",
-                "id": [{"data": data, section: {prop: value}}],
-            },
+            {"requestAttr": "write", "id": [{"data": data, section: {prop: value}}]},
         )
 
     async def set_control_box_zone_damper(self, sensor_id: str, angle: int) -> None:
         """Set the minimum or maximum opening angle (0-90°) of an Altech control box zone damper.
 
         ``sensor_id`` is the zone's ``..._damper_min`` or ``..._damper_max`` sensor: it carries the
-        zone endpoint to write. The minimum cannot go above the maximum, nor the other way round.
+        zone endpoint to write. The minimum cannot go above the maximum, nor the other way round,
+        as last polled: two writes within one poll interval are each checked against that poll.
         """
 
         if isinstance(angle, bool) or not isinstance(angle, int) or not 0 <= angle <= 90:
             raise IT600ValidationError("angle must be an int between 0 and 90")
+        if not isinstance(sensor_id, str):
+            raise IT600ValidationError("sensor_id must be a string")
         if sensor_id.endswith("_damper_min"):
             field, sibling_id = "SetDamMinP", sensor_id.removesuffix("_min") + "_max"
         elif sensor_id.endswith("_damper_max"):
@@ -1627,20 +1980,23 @@ class IT600Gateway:
             return
         request_data: dict[str, dict[str, Any]]
 
-        if is_alth_thermostat_model(device.model) and preset == PRESET_OFF:
-            # The Altech app switches the system off with SystemMode 0.
-            await self._set_alth_system_mode(device, 0)
+        if is_altech_model(device.model) and preset == PRESET_OFF:
+            # The Altech app switches a zone off with SystemMode 0, not the standby hold.
+            await self._set_altech_system_mode(device, 0)
             return
 
-        if is_alth_thermostat_model(device.model) and preset == PRESET_AWAY:
+        if is_altech_model(device.model) and preset == PRESET_AWAY:
             # Away is the Altech holiday: it needs an end date, see set_climate_holiday.
             return
 
-        if is_alth_thermostat_model(device.model) and device.holiday_end is not None:
+        if is_altech_model(device.model) and device.holiday_end is not None:
             # Leaving a holiday through another preset clears its dates too.
             await self._write_device(device, {"sTimeH": {"SetTimeHoldEnable": 0}})
+        elif is_altech_model(device.model) and device.system_mode == 0:
+            # A preset turns a zone that is off back on, in heat, as leaving standby did.
+            await self._set_altech_system_mode(device, int(SystemMode.HEAT))
 
-        if is_fan_coil_model(device.model):
+        if is_fan_coil_model(device.model) or is_altech_model(device.model):
             hold_value = _FAN_COIL_PRESET_HOLD_TYPES.get(
                 preset,
                 HoldType.FOLLOW_SCHEDULE,
@@ -1673,25 +2029,20 @@ class IT600Gateway:
 
         await self._write_device(device, request_data)
 
-    async def _set_alth_system_mode(self, device: Any, system_mode: int) -> None:
-        """Write the system mode of an ALTHRSQ800 thermostat.
+    async def _set_altech_system_mode(self, device: Any, system_mode: int) -> None:
+        """Write the system mode of an Altech SQ800 zone, as the Altech app does.
 
-        Only ``SystemMode`` is written: the hold type (follow schedule or
-        permanent hold) is left alone. Note that an enabled "mode schedule" on
-        the master thermostat may still change the mode at its set times.
-
-        On the master, ``ManualSysMode`` is written too, as the Altech app does:
-        it is what makes the other zones follow the master's mode.
+        Off is SystemMode 0, and the hold is left alone, except that leaving
+        standby (hold 7) also writes permanent hold. On the master zone,
+        ManualSysMode is written too: it makes the other zones follow. It is a
+        separate request, as the writes confirmed on hardware were.
         """
-        await self._write_device(
-            device,
-            {"sTherS": {"SetSystemMode": system_mode}},
-        )
+        request_data: dict[str, dict[str, Any]] = {"sTherS": {"SetSystemMode": system_mode}}
+        if system_mode and device.hold_type == HoldType.STANDBY:
+            request_data["sComm"] = {"SetHoldType": HoldType.PERMANENT_HOLD}
+        await self._write_device(device, request_data)
         if device.hvac_master:
-            await self._write_device(
-                device,
-                {"sComm": {"SetManualSysMode": system_mode}},
-            )
+            await self._write_device(device, {"sComm": {"SetManualSysMode": system_mode}})
 
     async def set_climate_device_mode(self, device_id: str, mode: str) -> None:
         """Set a climate HVAC mode supported by the target device."""
@@ -1700,13 +2051,11 @@ class IT600Gateway:
         mode = _validate_supported_value(mode, "mode", device.hvac_modes)
         request_data: dict[str, dict[str, Any]]
 
-        if is_alth_thermostat_model(device.model):
-            await self._set_alth_system_mode(
-                device,
-                0 if mode == HVAC_MODE_OFF else _ALTH_HVAC_MODES[mode],
+        if is_altech_model(device.model):
+            await self._set_altech_system_mode(
+                device, 0 if mode == HVAC_MODE_OFF else int(_ALTH_HVAC_MODES[mode])
             )
             return
-
         if is_fan_coil_model(device.model):
             request_data = {
                 "sTherS": {"SetSystemMode": _FAN_COIL_HVAC_MODES.get(
@@ -1803,15 +2152,31 @@ class IT600Gateway:
     ) -> None:
         """Start a holiday on an Altech thermostat, now (or at ``start``) until ``end``.
 
-        Dates are naive, in the gateway's local time. ``hvac_mode`` (off, heat or cool) and
-        ``temperature`` change the holiday settings the thermostat applies during the holiday;
-        the temperature goes to the heating setpoint, or to the cooling one in cool mode.
-        Writes the same fields the Altech app sets once a holiday is in effect.
+        Dates must be naive, in the gateway's local time. ``hvac_mode`` (off, heat or cool) and
+        ``temperature`` (5-35 °C) change the holiday settings the thermostat applies during the
+        holiday; the temperature goes to the cooling setpoint when ``hvac_mode`` is cool, and to
+        the heating setpoint otherwise. Writes the same fields the Altech app sets once a holiday
+        is in effect, one field per request as in the captures.
         """
 
         device = self._require_device(device_id, self._climate_devices, "climate")
-        if not is_alth_thermostat_model(device.model):
+        if not is_altech_model(device.model):
             raise IT600ValidationError(f"Climate device {device_id} does not support holidays")
+        for name, moment in (("end", end), ("start", start)):
+            if moment is not None and not isinstance(moment, datetime):
+                raise IT600ValidationError(f"{name} must be a datetime")
+            if isinstance(moment, datetime) and moment.tzinfo is not None:
+                raise IT600ValidationError(f"{name} must be a naive datetime in the gateway's local time")
+        if temperature is not None and (
+            isinstance(temperature, bool)
+            or not isinstance(temperature, int | float)
+            or not math.isfinite(temperature)
+            or not _ALTH_HOLIDAY_MIN_TEMPERATURE <= temperature <= _ALTH_HOLIDAY_MAX_TEMPERATURE
+        ):
+            raise IT600ValidationError(
+                f"temperature must be between {_ALTH_HOLIDAY_MIN_TEMPERATURE} and "
+                f"{_ALTH_HOLIDAY_MAX_TEMPERATURE} °C"
+            )
         start = start or datetime.now().replace(microsecond=0)
         if end <= start:
             raise IT600ValidationError("The holiday must end after it starts")
@@ -1835,7 +2200,7 @@ class IT600Gateway:
         """End the holiday of an Altech thermostat: back to its schedule."""
 
         device = self._require_device(device_id, self._climate_devices, "climate")
-        if not is_alth_thermostat_model(device.model):
+        if not is_altech_model(device.model):
             raise IT600ValidationError(f"Climate device {device_id} does not support holidays")
         await self._write_device(device, {"sTimeH": {"SetTimeHoldEnable": 0}})
         await self._write_device(device, {"sComm": {"SetHoldType": int(HoldType.FOLLOW_SCHEDULE)}})
@@ -1903,11 +2268,15 @@ class IT600Gateway:
         # Overlapping calls for the same TRV must not interleave: another mode
         # command sent during the pause would get too little time before the
         # status request and could be dropped.
-        async with self._mini_trv_command_lock(device_id):
+        async with self._mini_trv_command_lock(device.unique_id):
             await self._write_device(
                 device, {"sIT600I": {"SetCommand_d": _MINI_TRV_MODE_COMMANDS[mode]}}
             )
             await asyncio.sleep(_MINI_TRV_STATUS_REQUEST_DELAY)
+            # So the next poll does not send a second request straight after.
+            self._mini_trv_report_state(device.unique_id).requested_at = (
+                self._mini_trv_report_time()
+            )
             # The mode command has already been sent, and the TRV reports its new
             # mode without this request, so failing here would misreport the change.
             try:
@@ -1948,7 +2317,7 @@ class IT600Gateway:
         request_data: dict[str, dict[str, int]]
         is_cooling = _uses_cooling_setpoint(device)
 
-        if is_fan_coil_model(device.model):
+        if is_fan_coil_model(device.model) or is_altech_model(device.model):
             if is_cooling:
                 request_data = {"sTherS": {"SetCoolingSetpoint_x100": rounded_setpoint}}
             else:

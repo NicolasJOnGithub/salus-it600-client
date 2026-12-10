@@ -2,11 +2,11 @@
 
 The control box is a UG800 device that reports no ``sIT600TH``, ``sTherS`` or
 ``sOnOffS`` block, so it is recognised through its own ``sCtrBox`` /
-``sIntCtr`` / ``sComm`` blocks (or its ``ALTH`` model identifier).
+``sIntCtr`` blocks (or its ``ALTHRCU`` model identifier).
 
-Only read-only sensors are exposed for now. The field that switches the
-system on and off has not been identified yet; use the state changes of these
-sensors (and ``IT600Gateway.write_control_box_property``) to find it.
+The control box itself is read-only: the field that switches the system on
+and off has not been identified yet. Its zone endpoints carry the damper
+angles, which ``IT600Gateway.set_control_box_zone_damper`` writes.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from ..device_models import MODEL_ALTH_PREFIX, model_identifier
+from ..device_models import MODEL_ALTH_CONTROL_BOX_PREFIX, model_identifier
 from ..models import SensorDevice
 from .common import (
     _child_sensor_device,
@@ -32,8 +32,10 @@ def is_control_box_summary(device_status: dict[str, Any]) -> bool:
         return True
     model = model_identifier(device_status)
     if model is None:
-        model = device_status.get("sBasicS", {}).get("ModelIdentifier")
-    return isinstance(model, str) and model.startswith(MODEL_ALTH_PREFIX)
+        basic = device_status.get("sBasicS")
+        model = basic.get("ModelIdentifier") if isinstance(basic, dict) else None
+    # ALTHRCU only: the ALTHRSQ800WRF zone thermostats share the ALTH prefix.
+    return isinstance(model, str) and model.upper().startswith(MODEL_ALTH_CONTROL_BOX_PREFIX)
 
 
 # (id suffix, name, block, payload field, unit, entity category)

@@ -74,6 +74,7 @@ from typing import Any
 from .const import HoldType, RunningState, SystemMode
 
 MODEL_FC600 = "FC600"
+MODEL_ALTHRSQ800WRF = "ALTHRSQ800WRF"
 MODEL_SP600 = "SP600"
 MODEL_SPE600 = "SPE600"
 MODEL_RS600 = "RS600"
@@ -93,7 +94,7 @@ MODEL_PS600 = "PS600"
 MODEL_ECM600 = "ECM600"
 MODEL_TRV3RF = "TRV3RF"
 MODEL_WC = "it600WC"
-MODEL_ALTH_PREFIX = "ALTH"  # Altech heat-pump control box (ALTHRCU800)
+MODEL_ALTH_CONTROL_BOX_PREFIX = "ALTHRCU"  # Altech heat-pump control box (ALTHRCU800)
 
 SQ610_MODEL_TOKEN = "SQ610"
 
@@ -205,16 +206,15 @@ def is_sq610_model(model: str | None) -> bool:
 
 
 FC600_MODEL_TOKEN = "FC600"
-# Altech air-to-air zone thermostat. It reports the same sTherS + sComm + sFanS
-# blocks as the FC600 (and is parsed as one), so it must also be written as one.
-ALTH_THERMOSTAT_MODEL_TOKEN = "ALTHRSQ800"
 
 
-def is_alth_thermostat_model(model: Any) -> bool:
-    """Return whether a model is an Altech ALTHRSQ800 air-to-air zone thermostat."""
-    return isinstance(model, str) and model.upper().startswith(
-        ALTH_THERMOSTAT_MODEL_TOKEN
-    )
+def is_altech_model(model: str | None) -> bool:
+    """Return whether this is the supported Altech SQ800 room controller.
+
+    Its mode, preset and setpoint commands use sTherS/sComm, like FC600,
+    but fan controls must still be established from the reported payload.
+    """
+    return isinstance(model, str) and model.upper() == MODEL_ALTHRSQ800WRF
 
 
 def is_fan_coil_model(model: str | None) -> bool:
@@ -224,8 +224,7 @@ def is_fan_coil_model(model: str | None) -> bool:
     thermostats: they use `sTherS` (with separate cooling setpoint) +
     `sComm` (hold type) + `sFanS` (fan mode) instead of single `sIT600TH`.
 
-    Variants include FC600, FC600NH, etc. Altech ALTHRSQ800 air-to-air zone
-    thermostats use the same structure and are included.
+    Variants include FC600, FC600NH, etc.
 
     Args:
         model: Model identifier string or None
@@ -233,9 +232,7 @@ def is_fan_coil_model(model: str | None) -> bool:
     Returns:
         True if FC600 variant, False otherwise
     """
-    return isinstance(model, str) and model.upper().startswith(
-        (FC600_MODEL_TOKEN, ALTH_THERMOSTAT_MODEL_TOKEN)
-    )
+    return isinstance(model, str) and model.upper().startswith(FC600_MODEL_TOKEN)
 
 
 def is_trv_model(model: str | None) -> bool:

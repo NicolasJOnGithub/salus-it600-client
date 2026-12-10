@@ -62,6 +62,7 @@ class ControlBoxDamperWriteTest(unittest.IsolatedAsyncioTestCase):
             ("001e5e0902c5be47_zone2_damper_max", 4),  # below the 5° minimum
             ("001e5e0902c5be47_zone2_damper_min", 95),
             ("001e5e0902c5be47_zone2_output", 50),
+            (None, 50),
         ):
             with self.assertRaises(IT600ValidationError):
                 await gateway.set_control_box_zone_damper(sensor_id, angle)

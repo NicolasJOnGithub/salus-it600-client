@@ -364,6 +364,7 @@ class ClimateDevice:
     diagnostic_fields: dict[str, Any] | None = None
     advanced_settings: ThermostatAdvancedSettings | None = None
     supports_comfort_warm_floor: bool = False
+    supports_display_resolution: bool = False
     # Altech master thermostat only: sTimeH.ModeScheduleEnable. None when not supported.
     schedule_enabled: bool | None = None
     # Altech only: sComm.HVACMaster, the zone thermostat that drives the other zones.
