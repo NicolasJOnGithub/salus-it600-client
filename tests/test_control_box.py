@@ -11,8 +11,8 @@ from salus_it600.gateway import IT600Gateway
 from salus_it600.parsers.control_box import is_control_box_summary
 from tests.test_polling import make_gateway_with_responses
 
-BOX = "001e5e0902c5be47"
-THERMOSTAT = "001e5e0902ca5389"
+BOX = "001e5e0900000001"
+THERMOSTAT = "001e5e0900000002"
 
 
 def _thermostat() -> dict:
@@ -20,7 +20,7 @@ def _thermostat() -> dict:
         "data": {"UniID": THERMOSTAT, "Endpoint": 1},
         "DeviceL": {"ModelIdentifier_i": "ALTHRSQ800WRF"},
         "sBasicS": {"ModelIdentifier": "ALTHRSQ800WRF"},
-        "sZDO": {"DeviceName": '{"deviceName":"Cuisine"}', "FirmwareVersion": "00000013"},
+        "sZDO": {"DeviceName": '{"deviceName":"Zone 1"}', "FirmwareVersion": "00000013"},
         "sZDOInfo": {"OnlineStatus_i": 1},
         "sTherS": {
             "SystemMode": 4, "RunningState": 0, "LocalTemperature_x100": 1900,
@@ -48,7 +48,7 @@ def _box() -> dict:
 def _zone() -> dict:
     return {
         "data": {"UniID": BOX, "Endpoint": 2},
-        "sBindS": {"BindingList1": "8953ca02095e1e00" + "0" * 96},
+        "sBindS": {"BindingList1": "02000000095e1e00" + "0" * 96},
         "sComm": {"ZoneOutputPercentage": 40, "DamMinP": 5, "DamMaxP": 90},
     }
 

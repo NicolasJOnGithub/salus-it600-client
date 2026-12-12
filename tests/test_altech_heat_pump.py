@@ -4,24 +4,25 @@ from __future__ import annotations
 
 import copy
 import unittest
+from dataclasses import replace
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock
 
 from salus_it600.exceptions import IT600ValidationError
-from salus_it600.gateway import IT600Gateway
+from salus_it600.gateway import IT600Gateway, _restrict_altech_follower_modes
 from salus_it600.parsers import parse_climate_device
 from salus_it600.parsers.climate import (
     parse_climate_binary_sensor_devices,
     parse_climate_sensor_devices,
 )
 
-CUISINE = {
-    "data": {"DeviceType": 100, "Endpoint": 1, "UniID": "001e5e0902ca5389"},
+ZONE_1 = {
+    "data": {"DeviceType": 100, "Endpoint": 1, "UniID": "001e5e0900000002"},
     "DeviceL": {"DeviceType": 100, "DeviceSubType": 769, "ModelIdentifier_i": "ALTHRSQ800WRF"},
     "sFanS": {"FanMode": 5, "FanMode_a": 5},
     "sZDO": {
         "FirmwareVersion": "00000013",
-        "DeviceName": '{"deviceName":"Cuisine","ShortID_d":53605}',
+        "DeviceName": '{"deviceName":"Zone 1","ShortID_d":12345}',
     },
     "sBasicS": {"ManufactureName": "Salus", "ModelIdentifier": "ALTHRSQ800WRF"},
     "sZDOInfo": {"OnlineStatus_i": 1},
@@ -42,10 +43,18 @@ CUISINE = {
 
 
 def _device(system_mode: int = 0, hold_type: int = 0, master: int = 0):
-    payload = copy.deepcopy(CUISINE)
+    payload = copy.deepcopy(ZONE_1)
     payload["sTherS"]["SystemMode"] = system_mode
     payload["sComm"]["HoldType"] = hold_type
     payload["sComm"]["HVACMaster"] = master
+    return parse_climate_device(payload)
+
+
+def _master(system_mode: int):
+    payload = copy.deepcopy(ZONE_1)
+    payload["data"]["UniID"] = "001e5e0900000003"
+    payload["sTherS"]["SystemMode"] = system_mode
+    payload["sComm"]["HVACMaster"] = 1
     return parse_climate_device(payload)
 
 
@@ -68,6 +77,10 @@ class AlthParsingTest(unittest.TestCase):
         self.assertEqual(_device(system_mode=7).hvac_mode, "fan_only")
         self.assertEqual(_device(system_mode=8).hvac_mode, "dry")
 
+    def test_fan_only_and_dry_actions(self) -> None:
+        self.assertEqual(_device(system_mode=7).hvac_action, "fan")
+        self.assertEqual(_device(system_mode=8).hvac_action, "drying")
+
     def test_modes_offered(self) -> None:
         self.assertEqual(
             set(_device().hvac_modes),
@@ -77,9 +90,16 @@ class AlthParsingTest(unittest.TestCase):
 
 class AlthHumidityAndBatteryTest(unittest.TestCase):
     def _payload(self) -> dict:
-        payload = copy.deepcopy(CUISINE)
+        payload = copy.deepcopy(ZONE_1)
         payload["sHumiS"] = {"MaxMeasuredValue": 7539, "MeasuredValue_x100": 6508, "MinMeasuredValue": 0}
-        payload["sPowerS"] = {"BatteryRemaining": 87, "BatteryVoltage_x10": 39}
+        # Captured: BatteryRemaining is a plain percentage, 85 to 94 at 3.9-4.0 V, as the Altech app shows.
+        payload["sPowerS"] = {
+            "BatteryRemaining": 87,
+            "BatteryVoltage_x10": 39,
+            "BatteryVolThreshold_x10_d": 33,
+            "ErrorPowerSLowBattery": 0,
+            "ErrorBatteryAlarmState_d": 0,
+        }
         return payload
 
     def test_humidity_comes_from_shumis(self) -> None:
@@ -90,7 +110,7 @@ class AlthHumidityAndBatteryTest(unittest.TestCase):
         payload = self._payload()
         device = parse_climate_device(payload)
         sensors = {s.unique_id: s for s in parse_climate_sensor_devices(payload, device)}
-        self.assertAlmostEqual(sensors["001e5e0902ca5389_humidity"].state, 65.08)
+        self.assertAlmostEqual(sensors["001e5e0900000002_humidity"].state, 65.08)
         battery = [s for s in sensors.values() if s.unique_id.endswith("_battery")]
         self.assertEqual([b.state for b in battery], [87])
 
@@ -100,16 +120,16 @@ class AlthHumidityAndBatteryTest(unittest.TestCase):
             payload["sPowerS"].update(ErrorPowerSLowBattery=low, ErrorBatteryAlarmState_d=alarm)
             device = parse_climate_device(payload)
             binaries = {s.unique_id: s for s in parse_climate_binary_sensor_devices(payload, device)}
-            self.assertIs(binaries["001e5e0902ca5389_battery_error"].is_on, expected)
+            self.assertIs(binaries["001e5e0900000002_battery_error"].is_on, expected)
 
     def test_no_battery_alarm_without_power_block(self) -> None:
         device = _device()
-        payload = copy.deepcopy(CUISINE)
+        payload = copy.deepcopy(ZONE_1)
         ids = [s.unique_id for s in parse_climate_binary_sensor_devices(payload, device)]
-        self.assertNotIn("001e5e0902ca5389_battery_error", ids)
+        self.assertNotIn("001e5e0900000002_battery_error", ids)
 
     def test_optimum_stop_and_temperature_offset(self) -> None:
-        payload = copy.deepcopy(CUISINE)
+        payload = copy.deepcopy(ZONE_1)
         payload["sComm"]["OptimizeStop"] = 1
         payload["sTherS"]["TempCalibration_x10"] = -15
         device = parse_climate_device(payload)
@@ -120,17 +140,17 @@ class AlthHumidityAndBatteryTest(unittest.TestCase):
 
     def test_optimum_start(self) -> None:
         for raw, expected in ((1, True), (0, False)):
-            payload = copy.deepcopy(CUISINE)
+            payload = copy.deepcopy(ZONE_1)
             payload["sComm"]["OptimizeStart"] = raw
             self.assertIs(parse_climate_device(payload).optimum_start, expected)
         self.assertIsNone(_device().optimum_start)
 
 
-HOLIDAY_TIME_HOLD = "08ffffff20261205163100ffffffffffffff20261205164000" + "f" * 70
+HOLIDAY_TIME_HOLD = "08ffffff20300101163100ffffffffffffff20300101164000" + "f" * 70
 
 
 def _holiday_payload() -> dict:
-    payload = copy.deepcopy(CUISINE)
+    payload = copy.deepcopy(ZONE_1)
     payload["sComm"].update(HoldType=3, HolidaySysMode=0, HolidayHeatingSetpoint=1900)
     payload["sTimeH"] = {"TimeHoldEnable": 1, "TimeHold": HOLIDAY_TIME_HOLD}
     return payload
@@ -141,8 +161,8 @@ class AlthHolidayParsingTest(unittest.TestCase):
         device = parse_climate_device(_holiday_payload())
         self.assertEqual(device.preset_mode, "Away")
         self.assertIn("Away", device.preset_modes)
-        self.assertEqual(device.holiday_start, datetime(2026, 12, 5, 16, 31))
-        self.assertEqual(device.holiday_end, datetime(2026, 12, 5, 16, 40))
+        self.assertEqual(device.holiday_start, datetime(2030, 1, 1, 16, 31))
+        self.assertEqual(device.holiday_end, datetime(2030, 1, 1, 16, 40))
 
     def test_no_holiday(self) -> None:
         device = _device(system_mode=4)
@@ -157,9 +177,11 @@ class AlthHolidayParsingTest(unittest.TestCase):
 
 
 class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
-    async def _gateway(self, device) -> tuple[IT600Gateway, AsyncMock]:
+    async def _gateway(self, device, *, master=None) -> tuple[IT600Gateway, AsyncMock]:
         gateway = IT600Gateway(host="1.2.3.4", euid="001E5E0D32906128")
         gateway._climate_devices = {device.unique_id: device}
+        if master is not None:
+            gateway._climate_devices[master.unique_id] = master
         request = AsyncMock()
         gateway._make_encrypted_request = request
         return gateway, request
@@ -202,14 +224,26 @@ class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
         )
 
 
-    async def test_preset_turns_an_off_zone_back_on_in_heat(self) -> None:
-        device = _device(system_mode=0)
-        gateway, request = await self._gateway(device)
-        await gateway.set_climate_device_preset(device.unique_id, "Permanent Hold")
+    async def test_preset_turns_an_off_follower_back_on_in_the_master_mode(self) -> None:
+        follower = _device(system_mode=0)
+        gateway, request = await self._gateway(follower, master=_master(system_mode=3))
+        await gateway.set_climate_device_preset(follower.unique_id, "Permanent Hold")
         self.assertEqual(
             self._writes(request),
-            [{"sTherS": {"SetSystemMode": 4}}, {"sComm": {"SetHoldType": 2}}],
+            [{"sTherS": {"SetSystemMode": 3}}, {"sComm": {"SetHoldType": 2}}],
         )
+
+    async def test_preset_does_not_guess_a_mode(self) -> None:
+        follower = _device(system_mode=0)
+        for device, master in (
+            (follower, _master(system_mode=0)),  # master off: the follower cannot turn on
+            (follower, None),  # no master known
+            (_master(system_mode=0), None),  # the master itself
+        ):
+            gateway, request = await self._gateway(device, master=master)
+            with self.assertRaises(IT600ValidationError):
+                await gateway.set_climate_device_preset(device.unique_id, "Permanent Hold")
+            request.assert_not_called()
 
     async def test_master_mode_change_also_writes_manual_sys_mode(self) -> None:
         for mode, code in (("heat", 4), ("cool", 3), ("off", 0)):
@@ -231,7 +265,7 @@ class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_writes_optimum_start(self) -> None:
         for enabled, value in ((True, 1), (False, 0)):
-            payload = copy.deepcopy(CUISINE)
+            payload = copy.deepcopy(ZONE_1)
             payload["sComm"]["OptimizeStart"] = 1 - value
             device = parse_climate_device(payload)
             gateway, request = await self._gateway(device)
@@ -239,7 +273,7 @@ class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(self._writes(request), [{"sComm": {"SetOptimizeStart": value}}])
 
     async def test_writes_optimum_stop(self) -> None:
-        payload = copy.deepcopy(CUISINE)
+        payload = copy.deepcopy(ZONE_1)
         payload["sComm"]["OptimizeStop"] = 0
         device = parse_climate_device(payload)
         gateway, request = await self._gateway(device)
@@ -247,7 +281,7 @@ class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self._writes(request), [{"sComm": {"SetOptimizeStop": 1}}])
 
     async def test_writes_temperature_offset(self) -> None:
-        payload = copy.deepcopy(CUISINE)
+        payload = copy.deepcopy(ZONE_1)
         payload["sTherS"]["TempCalibration_x10"] = 0
         device = parse_climate_device(payload)
         gateway, request = await self._gateway(device)
@@ -272,8 +306,8 @@ class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
         gateway, request = await self._gateway(device)
         await gateway.set_climate_holiday(
             device.unique_id,
-            datetime(2026, 12, 5, 16, 40),
-            start=datetime(2026, 12, 5, 16, 31),
+            datetime(2030, 1, 1, 16, 40),
+            start=datetime(2030, 1, 1, 16, 31),
             hvac_mode="off",
             temperature=19,
         )
@@ -287,6 +321,13 @@ class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
                 {"sComm": {"SetHoldType": 3}},
             ],
         )
+
+    async def test_holiday_temperature_needs_a_mode(self) -> None:
+        device = _device()
+        gateway, request = await self._gateway(device)
+        with self.assertRaises(IT600ValidationError):
+            await gateway.set_climate_holiday(device.unique_id, datetime(2099, 1, 1), temperature=25)
+        request.assert_not_called()
 
     async def test_holiday_cool_temperature_goes_to_the_cooling_setpoint(self) -> None:
         device = _device()
@@ -306,7 +347,7 @@ class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
         start, end = datetime(2027, 1, 2, 8, 30), datetime(2027, 1, 9, 18, 0)
         status = {"sTimeH": {"TimeHoldEnable": 1, "TimeHold": _alth_time_hold(start, end)}}
         self.assertEqual(_alth_holiday_window(status), (start, end))
-        self.assertEqual(_alth_time_hold(datetime(2026, 12, 5, 16, 31), datetime(2026, 12, 5, 16, 40)), HOLIDAY_TIME_HOLD)
+        self.assertEqual(_alth_time_hold(datetime(2030, 1, 1, 16, 31), datetime(2030, 1, 1, 16, 40)), HOLIDAY_TIME_HOLD)
 
     async def test_holiday_rejects_aware_dates_and_bad_temperatures(self) -> None:
         device = _device()
@@ -351,10 +392,11 @@ class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
             [{"sTimeH": {"SetTimeHoldEnable": 0}}, {"sComm": {"SetHoldType": 0}}],
         )
 
-    async def test_away_preset_alone_does_nothing(self) -> None:
+    async def test_away_preset_points_to_set_climate_holiday(self) -> None:
         device = parse_climate_device(_holiday_payload())
         gateway, request = await self._gateway(device)
-        await gateway.set_climate_device_preset(device.unique_id, "Away")
+        with self.assertRaisesRegex(IT600ValidationError, "set_climate_holiday"):
+            await gateway.set_climate_device_preset(device.unique_id, "Away")
         request.assert_not_called()
 
     async def test_rejects_a_zone_without_mode_schedule(self) -> None:
@@ -366,7 +408,7 @@ class AlthWriteTest(unittest.IsolatedAsyncioTestCase):
 
 
 def _schedule_device(enabled: int | None, *, master: int = 1):
-    payload = copy.deepcopy(CUISINE)
+    payload = copy.deepcopy(ZONE_1)
     payload["sComm"]["HVACMaster"] = master
     if enabled is not None:
         payload["sTimeH"] = {"ModeScheduleEnable": enabled, "ModeScheduleStatus": 1}
@@ -387,3 +429,38 @@ class AlthModeScheduleParsingTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AlthFollowerModesTest(unittest.IsolatedAsyncioTestCase):
+    @staticmethod
+    def _devices(*devices) -> dict:
+        return _restrict_altech_follower_modes({d.unique_id: d for d in devices})
+
+    def test_follower_offers_off_and_the_master_mode(self) -> None:
+        devices = self._devices(_device(system_mode=3), _master(system_mode=3))
+        self.assertEqual(devices["001e5e0900000002"].hvac_modes, ("off", "cool"))
+        self.assertEqual(len(devices["001e5e0900000003"].hvac_modes), 6)
+
+    def test_follower_offers_only_off_while_the_master_is_off(self) -> None:
+        devices = self._devices(_device(system_mode=0), _master(system_mode=0))
+        self.assertEqual(devices["001e5e0900000002"].hvac_modes, ("off",))
+
+    def test_follower_keeps_its_own_mode_while_catching_up(self) -> None:
+        devices = self._devices(_device(system_mode=4), _master(system_mode=3))
+        self.assertEqual(devices["001e5e0900000002"].hvac_modes, ("off", "cool", "heat"))
+
+    def test_without_a_single_master_nothing_changes(self) -> None:
+        follower = _device(system_mode=4)
+        other = _master(system_mode=3)
+        second = parse_climate_device({**copy.deepcopy(ZONE_1), "data": {**ZONE_1["data"], "UniID": "x"}})
+        for devices in ((follower,), (follower, other, replace(second, hvac_master=True))):
+            self.assertEqual(self._devices(*devices)["001e5e0900000002"].hvac_modes, follower.hvac_modes)
+
+    async def test_follower_rejects_another_mode_than_the_master(self) -> None:
+        gateway = IT600Gateway(host="1.2.3.4", euid="001E5E0D32906128")
+        gateway._climate_devices = self._devices(_device(system_mode=3), _master(system_mode=3))
+        request = AsyncMock()
+        gateway._make_encrypted_request = request
+        with self.assertRaises(IT600ValidationError):
+            await gateway.set_climate_device_mode("001e5e0900000002", "heat")
+        request.assert_not_called()

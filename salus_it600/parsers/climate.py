@@ -12,6 +12,8 @@ from ..const import (
     BATTERY_LEVEL_MAP,
     CURRENT_HVAC_COOL,
     CURRENT_HVAC_COOL_IDLE,
+    CURRENT_HVAC_DRY,
+    CURRENT_HVAC_FAN,
     CURRENT_HVAC_HEAT,
     CURRENT_HVAC_HEAT_IDLE,
     CURRENT_HVAC_IDLE,
@@ -232,6 +234,10 @@ def _fan_coil_hvac_action(
         return CURRENT_HVAC_OFF
     if is_altech and system_mode == 0:
         return CURRENT_HVAC_OFF
+    if is_altech and system_mode == SystemMode.FAN_ONLY:
+        return CURRENT_HVAC_FAN
+    if is_altech and system_mode == SystemMode.DRY:
+        return CURRENT_HVAC_DRY
     if running_state == RunningState.IDLE:
         return CURRENT_HVAC_IDLE
     if running_state_is_heating(running_state):

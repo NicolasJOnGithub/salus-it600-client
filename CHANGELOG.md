@@ -5,7 +5,11 @@
 - **Altech air-to-air heat pump (ALTHRSQ800WRF zone thermostats + ALTHRCU800
   control box).** Based on real captures of the Altech app on a UG800 /
   ALTHCU800 installation (see `docs/altech-sq800.md`):
-  - Fan only (`SystemMode` 7) and dry (8) modes.
+  - Fan only (`SystemMode` 7) and dry (8) modes, with the `fan` and `drying`
+    actions.
+  - Off is `SystemMode` 0, as the app writes it. A follower zone offers only off
+    and the master's mode, and turns back on in the master's mode; the master
+    is never turned on in a guessed mode.
   - The master zone (`sComm.HVACMaster`) also gets `SetManualSysMode` on a mode
     change, as the app does, so the other zones follow it.
   - Mode schedule of the master (`sTimeH.ModeScheduleEnable`):
@@ -17,10 +21,12 @@
     temperature offset (`sTherS.TempCalibration_x10`), with setters.
   - Holiday: `HoldType` 3, shown as the `Away` preset while active, with
     `holiday_start` / `holiday_end` decoded from `sTimeH.TimeHold`;
-    `set_climate_holiday()` / `cancel_climate_holiday()`.
+    `set_climate_holiday()` / `cancel_climate_holiday()` (a temperature needs a
+    mode). Choosing the `Away` preset alone raises.
   - ALTHRCU800 control box: read-only sensors (master mode and fan, running and
     error status, running time, master thermostat, signal), per-zone damper
-    output and min / max angles, and `set_control_box_zone_damper()`.
+    output and min / max angles, and `set_control_box_zone_damper()`, checked
+    against the angles written since the last poll.
   - Fork only: experimental `write_control_box_property()` (raw `Set*` write to
     the control box, to confirm a key found by comparing dumps).
   - `scripts/dump_altech.py`: read-only dump of every Altech block, to compare

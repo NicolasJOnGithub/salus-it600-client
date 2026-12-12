@@ -41,6 +41,8 @@ CURRENT_HVAC_HEAT_IDLE = "heating (idling)"
 CURRENT_HVAC_COOL = "cooling"
 CURRENT_HVAC_COOL_IDLE = "cooling (idling)"
 CURRENT_HVAC_IDLE = "idle"
+CURRENT_HVAC_FAN = "fan"
+CURRENT_HVAC_DRY = "drying"
 
 # Supported presets
 PRESET_FOLLOW_SCHEDULE = "Follow Schedule"
